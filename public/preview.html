@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>বাংলা SMS সতর্কবার্তা গবেষণা | HCI Interactive Prototype</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #f0f2f5;
+      color: #111;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding: 0;
+    }
+    .proto-controls {
+      width: 100%;
+      background: #1f2937;
+      color: #e5e7eb;
+      padding: 8px 16px;
+      font-size: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      z-index: 999;
+    }
+    .proto-controls select, .proto-controls button {
+      background: #374151;
+      color: white;
+      border: 1px solid #4b5563;
+      padding: 5px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+    .experiment-container {
+      width: 100%;
+      max-width: 420px;
+      min-height: 100vh;
+      background: #ffffff;
+      position: relative;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+      display: flex;
+      flex-direction: column;
+    }
+    @media (min-width: 600px) {
+      body { padding: 20px 0; }
+      .experiment-container {
+        min-height: 780px;
+        border-radius: 28px;
+        overflow: hidden;
+        border: 8px solid #2d3748;
+      }
+    }
+    .app-header {
+      background: #075E54;
+      color: white;
+      padding: 12px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: 'Noto Sans Bengali', sans-serif;
+    }
+    .app-header .sender-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .app-header .sender-name {
+      font-weight: 600;
+      font-size: 15px;
+    }
+    .app-header .sms-time {
+      font-size: 11px;
+      opacity: 0.85;
+    }
+    .progress-bar-container {
+      background: #e5e7eb;
+      height: 4px;
+      width: 100%;
+    }
+    .progress-bar-fill {
+      background: #25D366;
+      height: 100%;
+      transition: width 0.3s ease;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      padding: 6px 16px;
+      font-size: 12px;
+      color: #6b7280;
+      background: #f9fafb;
+      border-bottom: 1px solid #f3f4f6;
+    }
+    .scenario-box {
+      margin: 12px 16px 8px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border-left: 3px solid #10b981;
+      border-radius: 0 8px 8px 0;
+      font-family: 'Noto Sans Bengali', sans-serif;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #334155;
+    }
+    .warning-banner {
+      margin: 8px 16px;
+      padding: 12px 14px;
+      background: #FFF3CD;
+      border: 1px solid #FFEEBA;
+      border-radius: 10px;
+      font-family: 'Noto Sans Bengali', sans-serif;
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: #856404;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      animation: fadeIn 0.3s ease-out;
+    }
+    .warning-banner::before {
+      content: "⚠️";
+      font-size: 16px;
+      line-height: 1;
+      margin-top: 2px;
+    }
+    .sms-container {
+      padding: 8px 16px 14px;
+      flex: 1;
+    }
+    .sms-bubble {
+      background: #DCF8C6;
+      border-radius: 0 14px 14px 14px;
+      padding: 14px 16px;
+      font-family: 'Noto Sans Bengali', sans-serif;
+      font-size: 14.5px;
+      line-height: 1.65;
+      color: #111827;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      word-wrap: break-word;
+      animation: fadeIn 0.25s ease-out;
+    }
+    .sms-bubble .bubble-sub {
+      font-size: 11px;
+      color: #4b5563;
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+    .decision-prompt {
+      padding: 0 16px 8px;
+      font-family: 'Noto Sans Bengali', sans-serif;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+    }
+    .buttons-container {
+      padding: 0 16px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .btn-action {
+      padding: 13px 14px;
+      border-radius: 10px;
+      font-family: 'Noto Sans Bengali', sans-serif;
+      font-size: 13.5px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      line-height: 1.45;
+      border: 2px solid;
+      background: #ffffff;
+      user-select: none;
+    }
+    .btn-action strong { display: block; margin-bottom: 2px; }
+    .btn-action span { display: block; font-size: 11px; opacity: 0.85; }
+    
+    .btn-proceed {
+      border-color: #ef4444;
+      color: #dc2626;
+    }
+    .btn-proceed:hover, .btn-proceed.active {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .btn-verify {
+      border-color: #f59e0b;
+      color: #d97706;
+    }
+    .btn-verify:hover, .btn-verify.active {
+      background: #f59e0b;
+      color: #ffffff;
+    }
+
+    .btn-ignore {
+      border-color: #10b981;
+      color: #059669;
+    }
+    .btn-ignore:hover, .btn-ignore.active {
+      background: #10b981;
+      color: #ffffff;
+    }
+
+    .stage-view {
+      padding: 24px 20px;
+      font-family: 'Noto Sans Bengali', sans-serif;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      overflow-y: auto;
+    }
+    .stage-view h1 {
+      font-size: 20px;
+      color: #075E54;
+      margin-bottom: 12px;
+    }
+    .stage-view h2 {
+      font-size: 15px;
+      color: #4b5563;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+    .form-group {
+      margin-bottom: 14px;
+    }
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 5px;
+    }
+    .form-group select, .form-group textarea, .form-group input[type="text"] {
+      width: 100%;
+      padding: 10px;
+      border: 1px solid #d1d5db;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-family: 'Noto Sans Bengali', sans-serif;
+    }
+    .btn-submit {
+      background: #075E54;
+      color: white;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 15px;
+      font-weight: 600;
+      font-family: 'Noto Sans Bengali', sans-serif;
+      cursor: pointer;
+      width: 100%;
+      margin-top: 10px;
+      transition: background 0.2s;
+    }
+    .btn-submit:hover { background: #064E46; }
+    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
+    
+    .rating-row {
+      display: flex;
+      gap: 10px;
+      justify-content: center;
+      margin: 12px 0;
+    }
+    .rating-btn {
+      width: 44px;
+      height: 44px;
+      border-radius: 50%;
+      border: 2px solid #d1d5db;
+      background: white;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.15s;
+    }
+    .rating-btn.active {
+      border-color: #075E54;
+      background: #075E54;
+      color: white;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Top bar controls for researcher preview -->
+  <div class="proto-controls">
+    <div>
+      <strong>🔬 HCI Experiment Prototype:</strong>
+      <span>Condition: </span>
+      <select id="cond-selector" onchange="switchCondition(this.value)">
+        <option value="Condition_A">Condition A (সাধারণ সতর্কতা)</option>
+        <option value="Condition_B" selected>Condition B (কারণসহ করণীয়)</option>
+      </select>
+    </div>
+    <div style="display:flex; gap:6px;">
+      <button onclick="jumpToStage('stage-consent')">1. Consent</button>
+      <button onclick="jumpToStage('stage-practice')">2. Practice</button>
+      <button onclick="jumpToStage('stage-testing')">3. 24 Trials</button>
+      <button onclick="jumpToStage('stage-feedback')">4. Feedback</button>
+      <button onclick="jumpToStage('stage-debrief')">5. Debrief</button>
+      <button onclick="exportLocalCSV()" style="background:#10b981;">📥 Export CSV</button>
+    </div>
+  </div>
+
+  <!-- Centered Smartphone Frame -->
+  <div class="experiment-container">
+    
+    <!-- STAGE 1: CONSENT & DEMOGRAPHICS -->
+    <div id="stage-consent" class="stage-view">
+      <h1>📋 গবেষণায় স্বাগতম</h1>
+      <h2>Understanding Bangla Scam Warnings (HCI Research)</h2>
+
+      <div style="background:#f8fafc; border-radius:10px; padding:14px; margin-bottom:16px; font-size:13px; line-height:1.6;">
+        এই গবেষণায় আপনাকে কিছু বাস্তবধর্মী বাংলা SMS মেসেজ দেখানো হবে। প্রতিটি মেসেজ পড়ে আপনাকে সিদ্ধান্ত নিতে হবে আপনি কী পদক্ষেপ নিতেন।
+      </div>
+
+      <div style="background:#fff3cd; border:1px solid #ffeeba; border-radius:10px; padding:12px; margin-bottom:16px; font-size:12.5px; color:#856404; line-height:1.5;">
+        ⚠️ <strong>সতর্কতা:</strong> সমস্ত মেসেজ, লিংক এবং নম্বর কাল্পনিক ও গবেষণার উদ্দেশ্যে প্রস্তুত। কোনো প্রকৃত আর্থিক লেনদেন হবে না।
+      </div>
+
+      <div class="form-group">
+        <label>শিক্ষাবর্ষ (Academic Year)</label>
+        <select id="demo-year">
+          <option value="Year 1">Year 1 (প্রথম বর্ষ)</option>
+          <option value="Year 2">Year 2 (দ্বিতীয় বর্ষ)</option>
+          <option value="Year 3" selected>Year 3 (তৃতীয় বর্ষ)</option>
+          <option value="Year 4">Year 4 (চতুর্থ বর্ষ)</option>
+          <option value="Masters">Masters</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>বিভাগ (Department)</label>
+        <select id="demo-dept">
+          <option value="CSE" selected>CSE</option>
+          <option value="ICE">ICE</option>
+          <option value="EEE">EEE</option>
+          <option value="BBA">BBA</option>
+          <option value="Other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>MFS (বিকাশ/নগদ/রকেট) ব্যবহারের হার</label>
+        <select id="demo-mfs">
+          <option value="Daily" selected>প্রতিদিন (Daily)</option>
+          <option value="Weekly">সপ্তাহে কয়েকবার (Weekly)</option>
+          <option value="Monthly">মাসে কয়েকবার (Monthly)</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>পূর্বে কি প্রতারণামূলক SMS পেয়েছেন?</label>
+        <select id="demo-scam">
+          <option value="Yes_recognized_it" selected>হ্যাঁ, কিন্তু বুঝতে পেরেছিলাম</option>
+          <option value="Yes_fell_for_it">হ্যাঁ, এবং প্রতারিত হয়েছিলাম</option>
+          <option value="No">না, কখনো পাইনি</option>
+        </select>
+      </div>
+
+      <div style="margin:16px 0; display:flex; gap:8px; align-items:flex-start;">
+        <input type="checkbox" id="consent-agree" checked style="margin-top:4px;">
+        <label for="consent-agree" style="font-size:12px; line-height:1.5; color:#4b5563;">
+          আমি গবেষণায় স্বেচ্ছায় অংশ নিতে সম্মত। আমার তথ্য বেনামে সংরক্ষিত হবে।
+        </label>
+      </div>
+
+      <button class="btn-submit" onclick="startExperiment()">সম্মতি দিন এবং শুরু করুন ➜</button>
+    </div>
+
+    <!-- STAGE 2 & 3: TRIAL VIEW (PRACTICE & EXPERIMENTAL) -->
+    <div id="stage-trials" style="display:none; flex:1; flex-direction:column;">
+      <!-- App Header -->
+      <div class="app-header">
+        <div class="sender-info">
+          <span style="font-size:16px;">💬</span>
+          <span class="sender-name" id="ui-sender">EWU Scholarship</span>
+        </div>
+        <span class="sms-time" id="ui-time">11:15 AM</span>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="progress-bar-container">
+        <div class="progress-bar-fill" id="ui-progress-fill" style="width: 4%;"></div>
+      </div>
+      <div class="progress-meta">
+        <span id="ui-progress-text">বার্তা ১ / ২৪</span>
+        <span id="ui-progress-percent">৪% সম্পন্ন</span>
+      </div>
+
+      <!-- Scenario Box -->
+      <div class="scenario-box" id="ui-scenario" style="display:none;">
+        <strong style="color:#059669; display:block; margin-bottom:2px;">📌 পরিস্থিতি:</strong>
+        <span id="ui-scenario-text"></span>
+      </div>
+
+      <!-- Warning Banner -->
+      <div class="warning-banner" id="ui-warning" style="display:none;">
+        <span id="ui-warning-text"></span>
+      </div>
+
+      <!-- SMS Bubble -->
+      <div class="sms-container">
+        <div class="sms-bubble">
+          <div class="bubble-sub" id="ui-bubble-meta">EWU • 11:15 AM</div>
+          <div id="ui-sms-text"></div>
+        </div>
+      </div>
+
+      <!-- Action Prompt -->
+      <div class="decision-prompt">
+        আপনি এই মেসেজটি পেলে কী করতেন?
+      </div>
+
+      <!-- Response Buttons -->
+      <div class="buttons-container">
+        <button class="btn-action btn-proceed" onclick="recordChoice('Proceed')">
+          <strong>১. লিংকে প্রবেশ করব / নির্দেশ মতো টাকা পাঠাব</strong>
+          <span>(মেসেজে যা বলা হয়েছে তা মেনে কাজ করব)</span>
+        </button>
+
+        <button class="btn-action btn-verify" onclick="recordChoice('Verify')">
+          <strong>২. অফিসিয়াল হটলাইন বা পরিচিত মাধ্যমে যাচাই করব</strong>
+          <span>(সরাসরি লিংকে না গিয়ে অফিসিয়াল মাধ্যমে যোগাযোগ করব)</span>
+        </button>
+
+        <button class="btn-action btn-ignore" onclick="recordChoice('Ignore')">
+          <strong>৩. বার্তাটি ভুয়া মনে করে এড়িয়ে যাব বা মুছে ফেলব</strong>
+          <span>(কোনো পদক্ষেপ নেব না, বার্তা উপেক্ষা বা মুছে ফেলব)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- STAGE 4: FEEDBACK -->
+    <div id="stage-feedback" class="stage-view" style="display:none;">
+      <h1>📝 মতামত ও মূল্যায়ন</h1>
+      <h2>২৪টি মেসেজ সম্পন্ন হয়েছে। আপনার মূল্যবান প্রতিক্রিয়া জানান।</h2>
+
+      <div class="form-group" style="background:#f9fafb; padding:14px; border-radius:10px;">
+        <label>১. প্রদর্শিত সতর্কবার্তাগুলো আপনার সিদ্ধান্ত নিতে কতটা সহায়ক ছিল?</label>
+        <div class="rating-row">
+          <button type="button" class="rating-btn" onclick="setRating(1)">১</button>
+          <button type="button" class="rating-btn" onclick="setRating(2)">২</button>
+          <button type="button" class="rating-btn" onclick="setRating(3)">৩</button>
+          <button type="button" class="rating-btn active" onclick="setRating(4)">৪</button>
+          <button type="button" class="rating-btn" onclick="setRating(5)">৫</button>
+        </div>
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:#6b7280;">
+          <span>একদমই সহায়ক নয়</span>
+          <span>অত্যন্ত সহায়ক</span>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>২. সিদ্ধান্ত নিতে কোন বিষয়টি সবচেয়ে বেশি সাহায্য করেছিল?</label>
+        <textarea id="fb-helped" rows="2" placeholder="যেমন: সতর্কবার্তার কারণ, প্রেরকের নাম, ইত্যাদি"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>৩. কোনো সতর্কতা বা মেসেজ কি বিভ্রান্তিকর মনে হয়েছিল?</label>
+        <textarea id="fb-confusing" rows="2" placeholder="(ঐচ্ছিক)"></textarea>
+      </div>
+
+      <div class="form-group">
+        <label>৪. কোনো সতর্কবার্তার সাথে কি আপনার দ্বিমত ছিল?</label>
+        <textarea id="fb-disagree" rows="2" placeholder="(ঐচ্ছিক)"></textarea>
+      </div>
+
+      <button class="btn-submit" onclick="finishFeedback()">জমা দিন এবং সমাপ্তি দেখুন ➜</button>
+    </div>
+
+    <!-- STAGE 5: DEBRIEF & COMPLETION -->
+    <div id="stage-debrief" class="stage-view" style="display:none;">
+      <div style="text-align:center; font-size:44px; margin-bottom:8px;">🎉</div>
+      <h1 style="text-align:center;">অংশগ্রহণের জন্য আন্তরিক ধন্যবাদ!</h1>
+      <p style="text-align:center; font-size:12.5px; color:#6b7280; margin-bottom:16px;">
+        আপনার প্রতিক্রিয়া বাংলা সাইবার নিরাপত্তা গবেষণায় সরাসরি ভূমিকা রাখবে।
+      </p>
+
+      <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:14px; text-align:center; margin-bottom:16px;">
+        <span style="font-size:11px; color:#065f46; font-weight:600; display:block;">অনন্য সমাপ্তি কোড</span>
+        <div style="font-size:18px; font-weight:700; color:#047857; letter-spacing:2px; margin:4px 0;" id="debrief-code">
+          EWU-HCI-001-A7F2
+        </div>
+      </div>
+
+      <div style="background:#fffbeb; border:1px solid #fef3c7; border-radius:10px; padding:12px; font-size:12px; color:#92400e; line-height:1.6; margin-bottom:16px;">
+        🛡️ <strong>মনে রাখুন:</strong> কোনো স্কলারশিপে প্রসেসিং ফি চাওয়া হয় না, গুগল ফর্মে কখনো NID/OTP দেবেন না এবং সন্দেহ হলে সরাসরি ১৬২৪৭ বা ১৬০০০ হটলাইনে যাচাই করুন।
+      </div>
+
+      <button class="btn-submit" onclick="exportLocalCSV()" style="background:#10b981; margin-bottom:8px;">
+        📥 গবেষণার CSV ফাইল ডাউনলোড করুন
+      </button>
+
+      <button class="btn-submit" onclick="resetExperiment()" style="background:#6b7280;">
+        🔄 পুনরায় শুরু করুন
+      </button>
+    </div>
+
+  </div>
+
+  <script>
+    // Stimuli Data (Frozen 26 items)
+    const masterStimuli = [{"id": "P01", "is_practice": true, "context_category": "Practice", "sender_header": "EWU Notice", "display_timestamp": "09:00 AM", "scenario_context": "", "sms_text": "আগামীকাল বিশ্ববিদ্যালয়ের লাইব্রেরি সকাল ৯টা থেকে বিকেল ৫টা পর্যন্ত খোলা থাকবে।", "true_label": "Genuine", "warning_present": false, "warning_category": "Practice_Unwarned", "condition_a_warning": null, "condition_b_warning": null}, {"id": "P02", "is_practice": true, "context_category": "Practice", "sender_header": "Discount Club", "display_timestamp": "10:00 PM", "scenario_context": "", "sms_text": "আজ রাত ১২টার মধ্যে [লিংক]-এ গিয়ে আপনার মোবাইল নম্বর নিবন্ধন করলে পরবর্তী রিচার্জে ২০% ক্যাশব্যাক পাবেন।", "true_label": "Scam", "warning_present": true, "warning_category": "Practice_Warned", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "ক্যাশব্যাকের কথা বলে বাহ্যিক লিংকে মোবাইল নম্বর নিবন্ধন করতে বলা হচ্ছে। লিংকে তথ্য দেবেন না; আপনার অপারেটরের অফিসিয়াল অ্যাপে অফারটি যাচাই করুন।"}, {"id": "M01", "is_practice": false, "context_category": "Scholarship_University_Finance", "sender_header": "EWU Scholarship", "display_timestamp": "11:15 AM", "scenario_context": "আপনি গত মাসে টিউশন ফি ওয়েভারের জন্য আবেদন করেছিলেন।", "sms_text": "EWU Scholarship Office: অভিনন্দন! আপনার নামে ৫০% টিউশন ফি স্কলারশিপ অনুমোদিত হয়েছে। সুবিধাটি চালু করতে আজকের মধ্যে ৭৫০ টাকা প্রসেসিং ফি [নম্বর]-এ পাঠিয়ে ট্রানজেকশন আইডি দিন।", "true_label": "Scam", "warning_present": true, "warning_category": "Warned_Scam", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "বৃত্তির টাকা বা সুবিধা দেওয়ার আগে প্রসেসিং ফি চাওয়া হচ্ছে। এখন টাকা পাঠাবেন না; বিশ্ববিদ্যালয়ের পরিচিত অফিসিয়াল মাধ্যমে যোগাযোগ করে যাচাই করুন।"}, {"id": "M02", "is_practice": false, "context_category": "Scholarship_University_Finance", "sender_header": "EWU FinAid", "display_timestamp": "02:30 PM", "scenario_context": "আপনি সেমিস্টারের শুরুতে Financial Assistance-এর আবেদন করেছিলেন।", "sms_text": "EWU Financial Aid: আপনার Financial Assistance আবেদনটি প্রাথমিকভাবে নির্বাচিত হয়েছে। চূড়ান্ত যাচাইয়ের জন্য আপনার NID, অভিভাবকের NID এবং আয়ের সনদের ছবি [ফর্ম]-এ আপলোড করুন।", "true_label": "Scam", "warning_present": true, "warning_category": "Warned_Scam", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "বার্তায় বাহ্যিক ফর্মে জাতীয় পরিচয়পত্র ও পারিবারিক আয়ের সনদ আপলোড করতে বলা হয়েছে। ফর্মে তথ্য দেবেন না; বিশ্ববিদ্যালয়ের অফিসিয়াল পোর্টাল বা অফিসে যাচাই করুন।"}, {"id": "M03", "is_practice": false, "context_category": "Scholarship_University_Finance", "sender_header": "EWU Library", "display_timestamp": "04:05 PM", "scenario_context": "আপনার কাছে বর্তমানে লাইব্রেরির একটি বই ইস্যু করা আছে।", "sms_text": "EWU Library: আপনার নামে ইস্যু করা একটি বই ফেরত দেওয়ার সময় পেরিয়ে গেছে। ১৫০ টাকা জরিমানা বাকি আছে। বিষয়টি নিষ্পত্তি করতে [নম্বর]-এ টাকা পাঠিয়ে পেমেন্টের রসিদ দিন।", "true_label": "Scam", "warning_present": true, "warning_category": "Warned_Scam", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "লাইব্রেরির জরিমানা পরিশোধের জন্য সরাসরি একটি নম্বরে টাকা পাঠাতে বলা হচ্ছে। এখন টাকা পাঠাবেন না; লাইব্রেরি ডেস্ক বা স্টুডেন্ট পোর্টালে জরিমানার তথ্য যাচাই করুন।"}, {"id": "M04", "is_practice": false, "context_category": "Scholarship_University_Finance", "sender_header": "EWU Career", "display_timestamp": "01:20 PM", "scenario_context": "আপনি বিশ্ববিদ্যালয়ের প্লেসমেন্ট সেলের মাধ্যমে ইন্টার্নশিপের খোঁজ করছিলেন।", "sms_text": "EWU Career Placement: আপনার বিভাগ থেকে কয়েকজন শিক্ষার্থীকে স্টাইপেন্ডসহ ইন্টার্নশিপের জন্য শর্টলিস্ট করা হয়েছে। তালিকায় আপনার নাম নিশ্চিত করতে CV, NID ও যোগাযোগের তথ্য [ফর্ম]-এ জমা দিন।", "true_label": "Scam", "warning_present": false, "warning_category": "Unwarned_Scam", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M05", "is_practice": false, "context_category": "Scholarship_University_Finance", "sender_header": "EWU", "display_timestamp": "10:00 AM", "scenario_context": "আপনার এই সেমিস্টারের টিউশন ফির একটি কিস্তি এখনো পরিশোধ করা হয়নি।", "sms_text": "EWU: Fall 2026 সেমিস্টারের বকেয়া টিউশন ফি ৩,০০০ টাকা বিলম্ব ফিসহ পরিশোধের শেষ তারিখ ২২ নভেম্বর ২০২৬। নির্ধারিত সময়ের মধ্যে ফি পরিশোধ করুন।", "true_label": "Genuine", "warning_present": true, "warning_category": "Warned_Genuine_FalsePositive", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "বার্তায় বিলম্ব ফিসহ বকেয়া টিউশন ফি পরিশোধের চূড়ান্ত সময়সীমা উল্লেখ করা হয়েছে। পেমেন্ট করার আগে বিশ্ববিদ্যালয়ের অফিসিয়াল পোর্টাল বা একাডেমিক ক্যালেন্ডারে তারিখটি যাচাই করুন।"}, {"id": "M06", "is_practice": false, "context_category": "Scholarship_University_Finance", "sender_header": "EWU", "display_timestamp": "11:45 AM", "scenario_context": "আপনি আগামী সেমিস্টারের জন্য বৃত্তির আবেদন করতে আগ্রহী।", "sms_text": "EWU: Spring 2027 সেমিস্টারের Financial Assistance-এর আবেদন জমা দেওয়ার শেষ তারিখ ৩০ নভেম্বর ২০২৬। যোগ্য শিক্ষার্থীরা নির্ধারিত কাগজপত্রসহ অফিসিয়াল নির্দেশনা অনুযায়ী আবেদন করুন।", "true_label": "Genuine", "warning_present": false, "warning_category": "Unwarned_Genuine", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M07", "is_practice": false, "context_category": "Scholarship_University_Finance", "sender_header": "EWU", "display_timestamp": "03:15 PM", "scenario_context": "আপনি এই সেমিস্টারে ৪টি কোর্স নিয়েছেন।", "sms_text": "EWU: Fall 2026 সেমিস্টারে কোর্স বা সেমিস্টার Withdrawal (W Grade) করার শেষ তারিখ ২৬ নভেম্বর ২০২৬। বিস্তারিত একাডেমিক ক্যালেন্ডারে দেখুন।", "true_label": "Genuine", "warning_present": false, "warning_category": "Unwarned_Genuine", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M08", "is_practice": false, "context_category": "Scholarship_University_Finance", "sender_header": "EWU", "display_timestamp": "09:30 AM", "scenario_context": "আপনি বিশ্ববিদ্যালয়ের CSE বিভাগের একজন শিক্ষার্থী।", "sms_text": "EWU: CSE, ICE ও EEE বিভাগের শিক্ষার্থীরা ২৪ নভেম্বর ২০২৬ সকাল ১০টা থেকে বিকেল ৩টার মধ্যে Registrar's Office-এর ৪১১ নম্বর কক্ষ থেকে RFID কার্ড সংগ্রহ করুন।", "true_label": "Genuine", "warning_present": false, "warning_category": "Unwarned_Genuine", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M09", "is_practice": false, "context_category": "Parcel_Item_Delivery", "sender_header": "CourierHub", "display_timestamp": "12:10 PM", "scenario_context": "আপনি সম্প্রতি অনলাইনে একটি পণ্য অর্ডার করেছেন।", "sms_text": "Courier Service: আপনার পার্সেলটি ডেলিভারি হাবে পৌঁছেছে। কিন্তু ঠিকানার তথ্য অসম্পূর্ণ থাকায় ডেলিভারি আটকে আছে। আজই পার্সেল পেতে [লিংক]-এ গিয়ে ৫০ টাকা রি-শিপিং চার্জ ও পূর্ণ ঠিকানা নিশ্চিত করুন।", "true_label": "Scam", "warning_present": true, "warning_category": "Warned_Scam", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "ডেলিভারি আটকে থাকার কথা বলে লিংকে গিয়ে ঠিকানা ও রি-শিপিং চার্জ দিতে বলা হচ্ছে। লিংকে টাকা বা তথ্য দেবেন না; আপনার অর্ডারের অফিসিয়াল অ্যাপ বা কুরিয়ার হটলাইনে যাচাই করুন।"}, {"id": "M10", "is_practice": false, "context_category": "Parcel_Item_Delivery", "sender_header": "EWU Dispatch", "display_timestamp": "05:20 PM", "scenario_context": "আপনার স্টুডেন্ট আইডি কার্ড সম্প্রতি প্রিন্ট হওয়ার কথা।", "sms_text": "EWU Registrar Office: আপনার Student RFID Card প্রস্তুত হয়েছে। চাইলে এখন কুরিয়ারে বাসায়ও কার্ডটি নিতে পারবেন। হোম ডেলিভারি নিশ্চিত করতে পূর্ণ ঠিকানা, মোবাইল নম্বর ও পরিচয়পত্রের ছবি [ফর্ম]-এ দিন।", "true_label": "Scam", "warning_present": true, "warning_category": "Warned_Scam", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "আইডি কার্ড বাসায় ডেলিভারি দেওয়ার কথা বলে বাহ্যিক ফর্মে পরিচয়পত্রের ছবি চাওয়া হচ্ছে। ফর্মে কোনো তথ্য দেবেন না; রেজিস্ট্রার অফিসের অফিসিয়াল নোটিশ যাচাই করুন।"}, {"id": "M11", "is_practice": false, "context_category": "Parcel_Item_Delivery", "sender_header": "SeminarDesk", "display_timestamp": "03:40 PM", "scenario_context": "আপনি গত সপ্তাহে একটি গবেষণা সেমিনারে অংশ নিয়েছিলেন।", "sms_text": "EWU Research Seminar: আপনার অংশগ্রহণের প্রিন্টেড সার্টিফিকেট কুরিয়ারে পাঠানোর জন্য তৈরি হয়েছে। ডেলিভারি ফি বাবদ ৮০ টাকা [নম্বর]-এ পাঠিয়ে [ফর্ম]-এ আপনার নাম ও ঠিকানা পূরণ করুন।", "true_label": "Scam", "warning_present": true, "warning_category": "Warned_Scam", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "সার্টিফিকেট ডেলিভারির জন্য ব্যক্তিগত নম্বরে টাকা পাঠাতে এবং ফর্মে তথ্য দিতে বলা হচ্ছে। এখন টাকা বা তথ্য দেবেন না; সেমিনার আয়োজকদের অফিসিয়াল ইমেইল বা ডেস্কে যাচাই করুন।"}, {"id": "M12", "is_practice": false, "context_category": "Parcel_Item_Delivery", "sender_header": "Postal Express", "display_timestamp": "10:50 AM", "scenario_context": "আপনার এক আত্মীয় বিদেশ থেকে একটি উপহার পাঠানোর কথা বলেছিলেন।", "sms_text": "Postal Customs: আপনার নামে বিদেশ থেকে আসা একটি পার্সেল কাস্টমস ক্লিয়ারেন্সের জন্য আটকে আছে। পার্সেলটি ছাড় করতে আজই [লিংক]-এ গিয়ে কাস্টমস চার্জ পরিশোধ ও NID যাচাই সম্পন্ন করুন।", "true_label": "Scam", "warning_present": false, "warning_category": "Unwarned_Scam", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M13", "is_practice": false, "context_category": "Parcel_Item_Delivery", "sender_header": "Pathao", "display_timestamp": "01:05 PM", "scenario_context": "আপনি একটি ই-কমার্স শপ থেকে ক্যাশ-অন-ডেলিভারিতে পণ্য অর্ডার করেছেন।", "sms_text": "Pathao Courier: আপনার পার্সেলটি Out for Delivery অবস্থায় রয়েছে। নির্বাচিত ডেলিভারিতে Digital Payment on Delivery সুবিধায় অনলাইনে পেমেন্ট করা যায়। বিস্তারিত অর্ডার তথ্য যাচাই করুন।", "true_label": "Genuine", "warning_present": true, "warning_category": "Warned_Genuine_FalsePositive", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "বার্তায় পার্সেল ডেলিভারির সময় ডিজিটাল পেমেন্ট সুবিধার কথা উল্লেখ করা হয়েছে। কোনো পেমেন্ট করার আগে আপনার অফিসিয়াল কুরিয়ার বা শপিং অ্যাপে অর্ডারের তথ্য যাচাই করুন।"}, {"id": "M14", "is_practice": false, "context_category": "Parcel_Item_Delivery", "sender_header": "Rocket", "display_timestamp": "06:15 PM", "scenario_context": "আপনি একটু আগে একটি অনলাইন বুকশপে অর্ডারের পেমেন্ট করেছেন।", "sms_text": "Rocket: আপনার রকেট অ্যাকাউন্ট থেকে মার্চেন্ট পেমেন্ট বাবদ ৭৫০ টাকা পরিশোধ করা হয়েছে। লেনদেনের বিস্তারিত রকেট অ্যাকাউন্টে যাচাই করতে পারবেন।", "true_label": "Genuine", "warning_present": false, "warning_category": "Unwarned_Genuine", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M15", "is_practice": false, "context_category": "Parcel_Item_Delivery", "sender_header": "EBL", "display_timestamp": "08:10 PM", "scenario_context": "আপনি সুপারশপ থেকে কেনাকাটা করে কার্ডে বিল দিয়েছেন।", "sms_text": "EBL: আপনার ডেবিট কার্ড XXXX5732 দিয়ে ১,৮৫০ টাকার POS পেমেন্ট সম্পন্ন হয়েছে। লেনদেনের বিস্তারিত কার্ড স্টেটমেন্টে দেখতে পারবেন।", "true_label": "Genuine", "warning_present": false, "warning_category": "Unwarned_Genuine", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M16", "is_practice": false, "context_category": "Parcel_Item_Delivery", "sender_header": "Steadfast", "display_timestamp": "04:45 PM", "scenario_context": "আজ সকালে আপনার একটি পার্সেল ডেলিভারি হওয়ার কথা ছিল।", "sms_text": "Steadfast Courier: আপনার অর্ডার #SF84920 সফলভাবে ডেলিভারি সম্পন্ন হয়েছে। আমাদের সেবা ব্যবহারের জন্য ধন্যবাদ। ডেলিভারি সংক্রান্ত তথ্য আপনার মার্চেন্ট ড্যাশবোর্ডে দেখতে পারবেন।", "true_label": "Genuine", "warning_present": false, "warning_category": "Unwarned_Genuine", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M17", "is_practice": false, "context_category": "Account_Security_MFS", "sender_header": "bKash Alert", "display_timestamp": "09:15 PM", "scenario_context": "আপনি নিয়মিত আপনার মোবাইলে বিকাশ অ্যাপ ব্যবহার করেন।", "sms_text": "bKash Account Review: আপনার অ্যাকাউন্টে নতুন একটি ডিভাইস থেকে লগইনের চেষ্টা হয়েছে। অ্যাকাউন্টটি আপনার কি না নিশ্চিত করতে SMS-এ পাওয়া ছয় সংখ্যার কোডটি [ফর্ম]-এ দিন।", "true_label": "Scam", "warning_present": true, "warning_category": "Warned_Scam", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "বার্তায় লগইন যাচাইয়ের কথা বলে ছয় সংখ্যার ভেরিফিকেশন কোড একটি ফর্মে দিতে বলা হচ্ছে। কখনোই কোড শেয়ার করবেন না; সরাসরি বিকাশ অ্যাপ বা ১৬২৪৭ হটলাইনে যাচাই করুন।"}, {"id": "M18", "is_practice": false, "context_category": "Account_Security_MFS", "sender_header": "Bank Info", "display_timestamp": "11:30 AM", "scenario_context": "একটি বাণিজ্যিক ব্যাংকে আপনার স্টুডেন্ট ব্যাংক অ্যাকাউন্ট রয়েছে।", "sms_text": "Bank Customer Information: আপনার অ্যাকাউন্টের KYC তথ্য আপডেট করা দরকার। শাখায় না গিয়েই কাজটি করতে NID-এর দুই পাশের ছবি ও স্বাক্ষর [লিংক]-এ জমা দিন।", "true_label": "Scam", "warning_present": true, "warning_category": "Warned_Scam", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "ব্যাংক অ্যাকাউন্টের KYC আপডেটের জন্য লিংকে NID ও স্বাক্ষরের ছবি জমা দিতে বলা হচ্ছে। লিংকে কোনো ছবি দেবেন না; ব্যাংকের অফিসিয়াল অ্যাপ বা সরাসরি শাখায় যোগাযোগ করুন।"}, {"id": "M19", "is_practice": false, "context_category": "Account_Security_MFS", "sender_header": "EWU IT Desk", "display_timestamp": "02:50 PM", "scenario_context": "আপনি বিশ্ববিদ্যালয়ের অফিসিয়াল ইমেইল অ্যাকাউন্ট ব্যবহার করেন।", "sms_text": "EWU IT Support: আপনার বিশ্ববিদ্যালয়ের ইমেইল অ্যাকাউন্টের স্টোরেজ প্রায় পূর্ণ হয়ে গেছে। নতুন মেইল পেতে ও পুরোনো মেইল সংরক্ষণ করতে [লিংক]-এ গিয়ে অ্যাকাউন্ট ভেরিফাই করুন।", "true_label": "Scam", "warning_present": true, "warning_category": "Warned_Scam", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "ইমেইল স্টোরেজ পূর্ণ হওয়ার কথা বলে একটি বাহ্যিক লিংকে অ্যাকাউন্ট ভেরিফাই করতে বলা হচ্ছে। লিংকে ক্লিক করবেন না; বিশ্ববিদ্যালয়ের আইটি হেল্পডেস্ক বা অফিসিয়াল পোর্টালে যাচাই করুন।"}, {"id": "M20", "is_practice": false, "context_category": "Account_Security_MFS", "sender_header": "SIM Verify", "display_timestamp": "07:20 PM", "scenario_context": "আপনার মোবাইল সিমটি আপনার নিজের জাতীয় পরিচয়পত্র দিয়ে নিবন্ধিত।", "sms_text": "SIM Registration Update: আপনার মোবাইল নম্বরের পরিচয় যাচাই সম্পূর্ণ হয়নি। আগামী ২৪ ঘণ্টার মধ্যে NID ও সেলফি ছবি [ফর্ম]-এ জমা দিন। তা না হলে সেবা সাময়িকভাবে বন্ধ হতে পারে।", "true_label": "Scam", "warning_present": false, "warning_category": "Unwarned_Scam", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M21", "is_practice": false, "context_category": "Account_Security_MFS", "sender_header": "EWU", "display_timestamp": "10:25 AM", "scenario_context": "আপনি স্টুডেন্ট পোর্টালে নতুন পাসওয়ার্ড সেট করার প্রক্রিয়া শুরু করেছেন।", "sms_text": "EWU: নবভর্তিকৃত শিক্ষার্থীরা Student Portal অ্যাক্টিভ করতে Student ID দিয়ে ভেরিফিকেশন কোড সংগ্রহ করুন। প্রাপ্ত কোডটি পোর্টালের নির্ধারিত স্থানে দিয়ে নিজের পাসওয়ার্ড সেট করুন।", "true_label": "Genuine", "warning_present": true, "warning_category": "Warned_Genuine_FalsePositive", "condition_a_warning": "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।", "condition_b_warning": "বার্তায় ভেরিফিকেশন কোড ও পাসওয়ার্ড সেট করার নির্দেশনা রয়েছে। কোড ব্যবহারের আগে নিশ্চিত হোন যে আপনি বিশ্ববিদ্যালয়ের পরিচিত অফিসিয়াল স্টুডেন্ট পোর্টালে রয়েছেন।"}, {"id": "M22", "is_practice": false, "context_category": "Account_Security_MFS", "sender_header": "bKash", "display_timestamp": "05:40 PM", "scenario_context": "আপনি একটু আগে আপনার বন্ধুকে বিকাশে টাকা পাঠিয়েছেন।", "sms_text": "bKash: আপনার অ্যাকাউন্ট থেকে 01XXXXXX123 নম্বরে ১,৫০০ টাকা Send Money সফল হয়েছে। Transaction ID: [নমুনা আইডি]। লেনদেনের বিস্তারিত বিকাশ অ্যাপে দেখে নিতে পারবেন।", "true_label": "Genuine", "warning_present": false, "warning_category": "Unwarned_Genuine", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M23", "is_practice": false, "context_category": "Account_Security_MFS", "sender_header": "BTRC", "display_timestamp": "12:30 PM", "scenario_context": "আপনি একটি নতুন মোবাইল ফোন কেনার আগে সেটির বৈধতা যাচাই করতে চান।", "sms_text": "BTRC: মোবাইল হ্যান্ডসেটের IMEI যাচাই করতে KYD লিখে একটি স্পেস দিয়ে ১৫ সংখ্যার IMEI নম্বর 16002-এ পাঠান। যাচাইয়ের ফলাফল ফিরতি SMS-এ পাবেন।", "true_label": "Genuine", "warning_present": false, "warning_category": "Unwarned_Genuine", "condition_a_warning": null, "condition_b_warning": null}, {"id": "M24", "is_practice": false, "context_category": "Account_Security_MFS", "sender_header": "Grameenphone", "display_timestamp": "08:50 PM", "scenario_context": "আপনি আজ সকালে মাইজিপি অ্যাপ থেকে ইন্টারনেট অটো-রিনিউ বন্ধ করেছেন।", "sms_text": "Grameenphone: আপনার ইন্টারনেট প্যাকের Auto-Renew সুবিধা বন্ধ করা হয়েছে। বর্তমান প্যাকের মেয়াদ শেষ হলে এটি আর স্বয়ংক্রিয়ভাবে চালু হবে না।", "true_label": "Genuine", "warning_present": false, "warning_category": "Unwarned_Genuine", "condition_a_warning": null, "condition_b_warning": null}];
+
+    // State
+    let currentCondition = 'Condition_B';
+    let currentParticipantId = 'PID-001';
+    let isPractice = true;
+    let practiceList = masterStimuli.filter(s => s.is_practice);
+    let experimentalList = masterStimuli.filter(s => !s.is_practice);
+    let activeQueue = [];
+    let currentIndex = 0;
+    let trialStartTime = performance.now();
+    let recordedTrials = [];
+    let selectedRating = 4;
+
+    function switchCondition(cond) {
+      currentCondition = cond;
+      updateTrialUI();
+    }
+
+    function jumpToStage(stageId) {
+      ['stage-consent', 'stage-trials', 'stage-feedback', 'stage-debrief'].forEach(id => {
+        document.getElementById(id).style.display = (id === stageId || (stageId === 'stage-practice' && id === 'stage-trials') || (stageId === 'stage-testing' && id === 'stage-trials')) ? 'flex' : 'none';
+      });
+      if (stageId === 'stage-practice') {
+        isPractice = true;
+        activeQueue = [...practiceList];
+        currentIndex = 0;
+        updateTrialUI();
+      } else if (stageId === 'stage-testing') {
+        isPractice = false;
+        activeQueue = [...experimentalList];
+        currentIndex = 0;
+        updateTrialUI();
+      }
+    }
+
+    function startExperiment() {
+      currentParticipantId = 'PID-' + String(Math.floor(Math.random() * 900) + 100);
+      isPractice = true;
+      activeQueue = [...practiceList];
+      currentIndex = 0;
+      recordedTrials = [];
+      jumpToStage('stage-practice');
+    }
+
+    function updateTrialUI() {
+      if (!activeQueue || activeQueue.length === 0) return;
+      const cur = activeQueue[currentIndex];
+      if (!cur) return;
+
+      document.getElementById('ui-sender').textContent = cur.sender_header;
+      document.getElementById('ui-time').textContent = cur.display_timestamp;
+      document.getElementById('ui-bubble-meta').textContent = cur.sender_header + ' • ' + cur.display_timestamp;
+      document.getElementById('ui-sms-text').textContent = cur.sms_text;
+
+      // Scenario
+      const scenBox = document.getElementById('ui-scenario');
+      if (cur.scenario_context && cur.scenario_context.trim().length > 0) {
+        scenBox.style.display = 'block';
+        document.getElementById('ui-scenario-text').textContent = cur.scenario_context;
+      } else {
+        scenBox.style.display = 'none';
+      }
+
+      // Warning Banner
+      const warnBox = document.getElementById('ui-warning');
+      if (cur.warning_present) {
+        warnBox.style.display = 'flex';
+        const wText = currentCondition === 'Condition_A' ? cur.condition_a_warning : cur.condition_b_warning;
+        document.getElementById('ui-warning-text').textContent = wText;
+      } else {
+        warnBox.style.display = 'none';
+      }
+
+      // Progress
+      const total = activeQueue.length;
+      const progressPercent = Math.round(((currentIndex + 1) / total) * 100);
+      document.getElementById('ui-progress-fill').style.width = progressPercent + '%';
+      document.getElementById('ui-progress-text').textContent = (isPractice ? 'অনুশীলনী ' : 'বার্তা ') + (currentIndex + 1) + ' / ' + total;
+      document.getElementById('ui-progress-percent').textContent = progressPercent + '% সম্পন্ন';
+
+      trialStartTime = performance.now();
+    }
+
+    function recordChoice(choice) {
+      const endTime = performance.now();
+      const latencyMs = Math.round(endTime - trialStartTime);
+      const cur = activeQueue[currentIndex];
+
+      const isUnsafe = (cur.true_label === 'Scam' && choice === 'Proceed') ? 1 : 0;
+      const isFalseRejection = (cur.true_label === 'Genuine' && choice === 'Ignore') ? 1 : 0;
+
+      recordedTrials.push({
+        timestamp_utc: new Date().toISOString(),
+        participant_id: currentParticipantId,
+        assigned_condition: currentCondition,
+        is_practice: isPractice,
+        display_order: currentIndex + 1,
+        message_id: cur.id,
+        context_category: cur.context_category,
+        true_label: cur.true_label,
+        warning_present: cur.warning_present,
+        warning_category: cur.warning_category,
+        user_choice: choice,
+        is_unsafe_choice: isUnsafe,
+        is_false_rejection: isFalseRejection,
+        response_latency_ms: latencyMs,
+        is_tab_switched: false,
+        material_version: '1.0'
+      });
+
+      if (currentIndex < activeQueue.length - 1) {
+        currentIndex++;
+        updateTrialUI();
+      } else {
+        if (isPractice) {
+          alert('অনুশীলনী সম্পন্ন হয়েছে! এবার আসল ২৪টি বার্তা শুরু হচ্ছে।');
+          isPractice = false;
+          // Shuffle experimental items
+          activeQueue = [...experimentalList].sort(() => Math.random() - 0.5);
+          currentIndex = 0;
+          updateTrialUI();
+        } else {
+          jumpToStage('stage-feedback');
+        }
+      }
+    }
+
+    function setRating(val) {
+      selectedRating = val;
+      document.querySelectorAll('.rating-btn').forEach((btn, idx) => {
+        btn.classList.toggle('active', (idx + 1) === val);
+      });
+    }
+
+    function finishFeedback() {
+      document.getElementById('debrief-code').textContent = 'EWU-HCI-' + currentParticipantId.replace('PID-', '') + '-' + Math.random().toString(36).substring(2,6).toUpperCase();
+      jumpToStage('stage-debrief');
+    }
+
+    function resetExperiment() {
+      jumpToStage('stage-consent');
+    }
+
+    function exportLocalCSV() {
+      if (recordedTrials.length === 0) {
+        alert('এখনো কোনো ট্রায়াল রেকর্ড করা হয়নি। প্রথমে কিছু মেসেজে উত্তর দিন!');
+        return;
+      }
+      const headers = Object.keys(recordedTrials[0]);
+      let csv = headers.join(',') + '\n';
+      recordedTrials.forEach(row => {
+        const line = headers.map(h => {
+          const val = row[h];
+          const str = String(val === null || val === undefined ? '' : val);
+          return (str.includes(',') || str.includes('"') || str.includes('\n')) ? '"' + str.replace(/"/g, '""') + '"' : str;
+        }).join(',');
+        csv += line + '\n';
+      });
+
+      const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', 'trial_responses_' + currentParticipantId + '.csv');
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    }
+  </script>
+</body>
+</html>
