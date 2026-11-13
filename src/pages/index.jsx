@@ -92,10 +92,6 @@ export default function ExperimentPage() {
     setCurrentStage(1);
   };
 
-  if (!isClient) {
-    return null; // Prevent hydration mismatch
-  }
-
   return (
     <>
       <Head>

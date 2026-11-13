@@ -1,5 +1,13 @@
-import Head from 'next/head';
+import { Html, Head, Main, NextScript } from 'next/document';
 
 export default function Document() {
-  return null;
+  return (
+    <Html lang="bn">
+      <Head />
+      <body>
+        <Main />
+        <NextScript />
+      </body>
+    </Html>
+  );
 }
