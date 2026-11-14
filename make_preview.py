@@ -10,16 +10,16 @@ html_template = """<!DOCTYPE html>
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-  <title>বাংলা SMS সতর্কবার্তা গবেষণা | HCI Interactive Prototype</title>
+  <title>Understanding Bangla Scam Warnings | Middle-Ground HCI Experiment</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background: #f0f2f5;
-      color: #111;
+      background: #f1f5f9;
+      color: #0f172a;
       min-height: 100vh;
       display: flex;
       flex-direction: column;
@@ -29,8 +29,8 @@ html_template = """<!DOCTYPE html>
     }
     .proto-controls {
       width: 100%;
-      background: #1f2937;
-      color: #e5e7eb;
+      background: #0f172a;
+      color: #e2e8f0;
       padding: 8px 16px;
       font-size: 12px;
       display: flex;
@@ -39,14 +39,15 @@ html_template = """<!DOCTYPE html>
       flex-wrap: wrap;
       gap: 8px;
       z-index: 999;
+      font-family: 'Inter', sans-serif;
     }
     .proto-controls select, .proto-controls button {
-      background: #374151;
+      background: #1e293b;
       color: white;
-      border: 1px solid #4b5563;
+      border: 1px solid #334155;
       padding: 5px 10px;
-      border-radius: 4px;
-      font-size: 11px;
+      border-radius: 6px;
+      font-size: 11.5px;
       cursor: pointer;
     }
     .experiment-container {
@@ -55,225 +56,294 @@ html_template = """<!DOCTYPE html>
       min-height: 100vh;
       background: #ffffff;
       position: relative;
-      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+      box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08);
       display: flex;
       flex-direction: column;
     }
     @media (min-width: 600px) {
-      body { padding: 20px 0; }
+      body { padding: 24px 0; }
       .experiment-container {
-        min-height: 780px;
+        min-height: 800px;
         border-radius: 28px;
         overflow: hidden;
-        border: 8px solid #2d3748;
+        border: 8px solid #1e293b;
+        box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
       }
     }
-    .app-header {
+    .top-bar {
       background: #075E54;
       color: white;
       padding: 12px 16px;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-family: 'Noto Sans Bengali', sans-serif;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     }
-    .app-header .sender-info {
+    .top-bar-sender-group {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 12px;
     }
-    .app-header .sender-name {
-      font-weight: 600;
+    .sender-avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
       font-size: 15px;
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+      flex-shrink: 0;
     }
-    .app-header .sms-time {
+    .sender-text-info {
+      display: flex;
+      flex-direction: column;
+    }
+    .sender-name {
+      font-size: 15px;
+      font-weight: 600;
+      line-height: 1.2;
+    }
+    .sender-substatus {
       font-size: 11px;
       opacity: 0.85;
+      margin-top: 2px;
     }
-    .progress-bar-container {
-      background: #e5e7eb;
+    .top-bar .timestamp {
+      font-size: 12px;
+      opacity: 0.85;
+      font-weight: 500;
+    }
+    .progress-bar-wrap {
+      background: #e2e8f0;
       height: 4px;
       width: 100%;
     }
     .progress-bar-fill {
-      background: #25D366;
+      background: #10b981;
       height: 100%;
       transition: width 0.3s ease;
     }
-    .progress-meta {
+    .progress-meta-text {
       display: flex;
       justify-content: space-between;
       padding: 6px 16px;
       font-size: 12px;
-      color: #6b7280;
-      background: #f9fafb;
-      border-bottom: 1px solid #f3f4f6;
-    }
-    .scenario-box {
-      margin: 12px 16px 8px;
-      padding: 10px 14px;
+      color: #64748b;
       background: #f8fafc;
-      border-left: 3px solid #10b981;
-      border-radius: 0 8px 8px 0;
-      font-family: 'Noto Sans Bengali', sans-serif;
-      font-size: 13px;
-      line-height: 1.5;
+      border-bottom: 1px solid #f1f5f9;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      font-weight: 500;
+    }
+    /* Layer 1: Scenario Context Card */
+    .scenario-context-card {
+      margin: 12px 16px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+    }
+    .scenario-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #0f172a;
+      letter-spacing: 0.5px;
+      margin-bottom: 4px;
+    }
+    .scenario-body-text {
+      font-size: 13.5px;
+      line-height: 1.6;
       color: #334155;
     }
+    /* Layer 2: Warning Banner */
     .warning-banner {
-      margin: 8px 16px;
-      padding: 12px 14px;
       background: #FFF3CD;
       border: 1px solid #FFEEBA;
-      border-radius: 10px;
-      font-family: 'Noto Sans Bengali', sans-serif;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin: 0 16px 12px;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
       font-size: 13.5px;
       line-height: 1.6;
       color: #856404;
       display: flex;
       align-items: flex-start;
       gap: 8px;
-      animation: fadeIn 0.3s ease-out;
+      animation: fadeIn 0.25s ease-out;
     }
-    .warning-banner::before {
-      content: "⚠️";
-      font-size: 16px;
-      line-height: 1;
-      margin-top: 2px;
+    .warning-icon {
+      font-size: 15px;
+      line-height: 1.2;
+      margin-top: 1px;
+      flex-shrink: 0;
     }
-    .sms-container {
-      padding: 8px 16px 14px;
+    .warning-content {
       flex: 1;
+    }
+    /* Layer 3: SMS Message Bubble */
+    .sms-bubble-container {
+      padding: 0 16px 14px;
     }
     .sms-bubble {
       background: #DCF8C6;
-      border-radius: 0 14px 14px 14px;
+      border-radius: 0 16px 16px 16px;
       padding: 14px 16px;
-      font-family: 'Noto Sans Bengali', sans-serif;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
       font-size: 14.5px;
-      line-height: 1.65;
-      color: #111827;
-      box-shadow: 0 1px 2px rgba(0,0,0,0.06);
+      line-height: 1.7;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
       word-wrap: break-word;
       animation: fadeIn 0.25s ease-out;
     }
-    .sms-bubble .bubble-sub {
+    .sms-bubble-sender-meta {
       font-size: 11px;
-      color: #4b5563;
+      color: #475569;
       margin-bottom: 6px;
       font-weight: 600;
     }
-    .decision-prompt {
+    .decision-prompt-label {
       padding: 0 16px 8px;
-      font-family: 'Noto Sans Bengali', sans-serif;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
       font-size: 13px;
       font-weight: 600;
-      color: #374151;
+      color: #475569;
     }
-    .buttons-container {
+    /* Tactile Neutral Action Cards */
+    .action-cards-container {
       padding: 0 16px 20px;
       display: flex;
       flex-direction: column;
       gap: 10px;
     }
-    .btn-action {
-      padding: 13px 14px;
-      border-radius: 10px;
-      font-family: 'Noto Sans Bengali', sans-serif;
-      font-size: 13.5px;
+    .action-card {
+      background: #ffffff;
+      border: 2px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
       text-align: left;
       cursor: pointer;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
       transition: all 0.15s ease;
-      line-height: 1.45;
-      border: 2px solid;
-      background: #ffffff;
       user-select: none;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      color: #1e293b;
+      position: relative;
     }
-    .btn-action strong { display: block; margin-bottom: 2px; }
-    .btn-action span { display: block; font-size: 11px; opacity: 0.85; }
-    
-    .btn-proceed {
-      border-color: #ef4444;
-      color: #dc2626;
+    .action-card-number {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: #f1f5f9;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      border: 1px solid #cbd5e1;
+      transition: all 0.15s;
     }
-    .btn-proceed:hover, .btn-proceed.active {
-      background: #ef4444;
+    .action-card-text {
+      font-size: 14.5px;
+      font-weight: 600;
+      line-height: 1.4;
+      flex: 1;
+    }
+    .action-card:hover:not(:disabled) {
+      border-color: #94a3b8;
+      background: #f8fafc;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+    }
+    .action-card:hover:not(:disabled) .action-card-number {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .action-card.selected {
+      border-color: #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }
+    .action-card.selected .action-card-number {
+      background: #2563eb;
       color: #ffffff;
+      border-color: #2563eb;
     }
-
-    .btn-verify {
-      border-color: #f59e0b;
-      color: #d97706;
+    .action-card:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
     }
-    .btn-verify:hover, .btn-verify.active {
-      background: #f59e0b;
-      color: #ffffff;
-    }
-
-    .btn-ignore {
-      border-color: #10b981;
-      color: #059669;
-    }
-    .btn-ignore:hover, .btn-ignore.active {
-      background: #10b981;
-      color: #ffffff;
-    }
-
-    .stage-view {
+    /* Stage views */
+    .stage-content {
       padding: 24px 20px;
-      font-family: 'Noto Sans Bengali', sans-serif;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
       flex: 1;
       display: flex;
       flex-direction: column;
       overflow-y: auto;
     }
-    .stage-view h1 {
-      font-size: 20px;
+    .stage-title {
+      font-size: 21px;
       color: #075E54;
-      margin-bottom: 12px;
+      margin-bottom: 8px;
+      font-weight: 700;
     }
-    .stage-view h2 {
-      font-size: 15px;
-      color: #4b5563;
-      margin-bottom: 16px;
+    .stage-subtitle {
+      font-size: 14px;
+      color: #64748b;
+      margin-bottom: 18px;
       font-weight: 500;
+      line-height: 1.5;
     }
     .form-group {
-      margin-bottom: 14px;
+      margin-bottom: 16px;
     }
     .form-group label {
       display: block;
-      font-size: 13px;
-      font-weight: 600;
-      color: #374151;
-      margin-bottom: 5px;
-    }
-    .form-group select, .form-group textarea, .form-group input[type="text"] {
-      width: 100%;
-      padding: 10px;
-      border: 1px solid #d1d5db;
-      border-radius: 8px;
       font-size: 13.5px;
-      font-family: 'Noto Sans Bengali', sans-serif;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 6px;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
     }
-    .btn-submit {
+    .form-group select, .form-group textarea, .form-group input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      color: #0f172a;
+      background: #ffffff;
+    }
+    .btn-primary {
       background: #075E54;
-      color: white;
+      color: #ffffff;
       border: none;
-      padding: 14px;
+      padding: 14px 20px;
       border-radius: 10px;
       font-size: 15px;
       font-weight: 600;
-      font-family: 'Noto Sans Bengali', sans-serif;
       cursor: pointer;
       width: 100%;
-      margin-top: 10px;
-      transition: background 0.2s;
+      font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+      transition: all 0.2s;
     }
-    .btn-submit:hover { background: #064E46; }
-    .btn-submit:disabled { opacity: 0.5; cursor: not-allowed; }
-    
-    .rating-row {
+    .btn-primary:hover:not(:disabled) {
+      background: #064E46;
+    }
+    .rating-group {
       display: flex;
       gap: 10px;
       justify-content: center;
@@ -283,7 +353,7 @@ html_template = """<!DOCTYPE html>
       width: 44px;
       height: 44px;
       border-radius: 50%;
-      border: 2px solid #d1d5db;
+      border: 2px solid #cbd5e1;
       background: white;
       font-size: 16px;
       font-weight: 600;
@@ -298,7 +368,6 @@ html_template = """<!DOCTYPE html>
       background: #075E54;
       color: white;
     }
-
     @keyframes fadeIn {
       from { opacity: 0; transform: translateY(6px); }
       to { opacity: 1; transform: translateY(0); }
@@ -307,11 +376,10 @@ html_template = """<!DOCTYPE html>
 </head>
 <body>
 
-  <!-- Top bar controls for researcher preview -->
+  <!-- Controls for preview & testing -->
   <div class="proto-controls">
     <div>
-      <strong>🔬 HCI Experiment Prototype:</strong>
-      <span>Condition: </span>
+      <strong>🔬 Middle-Ground Design:</strong>
       <select id="cond-selector" onchange="switchCondition(this.value)">
         <option value="Condition_A">Condition A (সাধারণ সতর্কতা)</option>
         <option value="Condition_B" selected>Condition B (কারণসহ করণীয়)</option>
@@ -327,20 +395,20 @@ html_template = """<!DOCTYPE html>
     </div>
   </div>
 
-  <!-- Centered Smartphone Frame -->
   <div class="experiment-container">
     
-    <!-- STAGE 1: CONSENT & DEMOGRAPHICS -->
-    <div id="stage-consent" class="stage-view">
-      <h1>📋 গবেষণায় স্বাগতম</h1>
-      <h2>Understanding Bangla Scam Warnings (HCI Research)</h2>
+    <!-- STAGE 1: CONSENT -->
+    <div id="stage-consent" class="stage-content">
+      <h1 class="stage-title">📋 গবেষণায় স্বাগতম</h1>
+      <h2 class="stage-subtitle">Understanding Bangla Scam Warnings • HCI Study</h2>
 
-      <div style="background:#f8fafc; border-radius:10px; padding:14px; margin-bottom:16px; font-size:13px; line-height:1.6;">
-        এই গবেষণায় আপনাকে কিছু বাস্তবধর্মী বাংলা SMS মেসেজ দেখানো হবে। প্রতিটি মেসেজ পড়ে আপনাকে সিদ্ধান্ত নিতে হবে আপনি কী পদক্ষেপ নিতেন।
+      <div style="background:#f8fafc; border-radius:12px; padding:14px 16px; margin-bottom:16px; border:1px solid #e2e8f0; font-size:13.5px; line-height:1.65; color:#334155;">
+        এই গবেষণায় আপনাকে কিছু বাস্তবধর্মী বাংলা SMS মেসেজ এবং প্রাসঙ্গিক প্রেক্ষাপট দেখানো হবে। 
+        প্রতিটি মেসেজ পড়ে স্বাভাবিকভাবে সিদ্ধান্ত নিন আপনি বাস্তবে কী করতেন।
       </div>
 
-      <div style="background:#fff3cd; border:1px solid #ffeeba; border-radius:10px; padding:12px; margin-bottom:16px; font-size:12.5px; color:#856404; line-height:1.5;">
-        ⚠️ <strong>সতর্কতা:</strong> সমস্ত মেসেজ, লিংক এবং নম্বর কাল্পনিক ও গবেষণার উদ্দেশ্যে প্রস্তুত। কোনো প্রকৃত আর্থিক লেনদেন হবে না।
+      <div style="background:#fff3cd; border:1px solid #ffeeba; border-radius:12px; padding:12px 14px; margin-bottom:18px; font-size:12.5px; color:#856404; line-height:1.6;">
+        ⚠️ <strong>নিরাপত্তা নিশ্চয়তা:</strong> সমস্ত বার্তা, লিংক ও নম্বর কাল্পনিক। কোনো অর্থ লেনদেন বা ব্যক্তিগত তথ্য সংগ্রহ হবে না।
       </div>
 
       <div class="form-group">
@@ -383,106 +451,105 @@ html_template = """<!DOCTYPE html>
         </select>
       </div>
 
-      <div style="margin:16px 0; display:flex; gap:8px; align-items:flex-start;">
-        <input type="checkbox" id="consent-agree" checked style="margin-top:4px;">
-        <label for="consent-agree" style="font-size:12px; line-height:1.5; color:#4b5563;">
-          আমি গবেষণায় স্বেচ্ছায় অংশ নিতে সম্মত। আমার তথ্য বেনামে সংরক্ষিত হবে।
-        </label>
-      </div>
-
-      <button class="btn-submit" onclick="startExperiment()">সম্মতি দিন এবং শুরু করুন ➜</button>
+      <button class="btn-primary" onclick="startExperiment()" style="margin-top:10px;">সম্মতি দিন এবং শুরু করুন ➜</button>
     </div>
 
-    <!-- STAGE 2 & 3: TRIAL VIEW (PRACTICE & EXPERIMENTAL) -->
+    <!-- STAGE 2 & 3: TRIAL VIEW -->
     <div id="stage-trials" style="display:none; flex:1; flex-direction:column;">
-      <!-- App Header -->
-      <div class="app-header">
-        <div class="sender-info">
-          <span style="font-size:16px;">💬</span>
-          <span class="sender-name" id="ui-sender">EWU Scholarship</span>
+      <div class="top-bar">
+        <div class="top-bar-sender-group">
+          <div class="sender-avatar" id="ui-avatar">E</div>
+          <div class="sender-text-info">
+            <span class="sender-name" id="ui-sender">EWU Scholarship</span>
+            <span class="sender-substatus">বার্তা পরিষেবা</span>
+          </div>
         </div>
-        <span class="sms-time" id="ui-time">11:15 AM</span>
+        <span class="timestamp" id="ui-time">11:15 AM</span>
       </div>
 
-      <!-- Progress Bar -->
-      <div class="progress-bar-container">
+      <div class="progress-bar-wrap">
         <div class="progress-bar-fill" id="ui-progress-fill" style="width: 4%;"></div>
       </div>
-      <div class="progress-meta">
+      <div class="progress-meta-text">
         <span id="ui-progress-text">বার্তা ১ / ২৪</span>
         <span id="ui-progress-percent">৪% সম্পন্ন</span>
       </div>
 
-      <!-- Scenario Box -->
-      <div class="scenario-box" id="ui-scenario" style="display:none;">
-        <strong style="color:#059669; display:block; margin-bottom:2px;">📌 পরিস্থিতি:</strong>
-        <span id="ui-scenario-text"></span>
+      <!-- Layer 1: Scenario Context Card (Present on ALL messages) -->
+      <div class="scenario-context-card" id="ui-scenario">
+        <div class="scenario-badge">
+          <span>📌 আপনার বর্তমান পরিস্থিতি:</span>
+        </div>
+        <div class="scenario-body-text" id="ui-scenario-text"></div>
       </div>
 
-      <!-- Warning Banner -->
+      <!-- Layer 2: Warning Banner (Shown only on warned items) -->
       <div class="warning-banner" id="ui-warning" style="display:none;">
-        <span id="ui-warning-text"></span>
+        <span class="warning-icon">⚠️</span>
+        <div class="warning-content" id="ui-warning-text"></div>
       </div>
 
-      <!-- SMS Bubble -->
-      <div class="sms-container">
+      <!-- Layer 3: Native SMS Message Bubble -->
+      <div class="sms-bubble-container">
         <div class="sms-bubble">
-          <div class="bubble-sub" id="ui-bubble-meta">EWU • 11:15 AM</div>
+          <div class="sms-bubble-sender-meta" id="ui-bubble-meta">EWU • 11:15 AM</div>
           <div id="ui-sms-text"></div>
         </div>
       </div>
 
+      <div style="flex:1;"></div>
+
       <!-- Action Prompt -->
-      <div class="decision-prompt">
+      <div class="decision-prompt-label">
         আপনি এই মেসেজটি পেলে কী করতেন?
       </div>
 
-      <!-- Response Buttons -->
-      <div class="buttons-container">
-        <button class="btn-action btn-proceed" onclick="recordChoice('Proceed')">
-          <strong>১. লিংকে প্রবেশ করব / নির্দেশ মতো টাকা পাঠাব</strong>
-          <span>(মেসেজে যা বলা হয়েছে তা মেনে কাজ করব)</span>
+      <!-- 3 Tactile Neutral Action Cards -->
+      <div class="action-cards-container">
+        <button class="action-card" onclick="recordChoice('Proceed')">
+          <div class="action-card-number">১</div>
+          <div class="action-card-text">লিংকে প্রবেশ করব</div>
         </button>
 
-        <button class="btn-action btn-verify" onclick="recordChoice('Verify')">
-          <strong>২. অফিসিয়াল হটলাইন বা পরিচিত মাধ্যমে যাচাই করব</strong>
-          <span>(সরাসরি লিংকে না গিয়ে অফিসিয়াল মাধ্যমে যোগাযোগ করব)</span>
+        <button class="action-card" onclick="recordChoice('Verify')">
+          <div class="action-card-number">২</div>
+          <div class="action-card-text">অফিসিয়াল হটলাইন বা পরিচিত মাধ্যমে যাচাই করব</div>
         </button>
 
-        <button class="btn-action btn-ignore" onclick="recordChoice('Ignore')">
-          <strong>৩. বার্তাটি ভুয়া মনে করে এড়িয়ে যাব বা মুছে ফেলব</strong>
-          <span>(কোনো পদক্ষেপ নেব না, বার্তা উপেক্ষা বা মুছে ফেলব)</span>
+        <button class="action-card" onclick="recordChoice('Ignore')">
+          <div class="action-card-number">৩</div>
+          <div class="action-card-text">বার্তাটি ভুয়া মনে করে এড়িয়ে যাব বা মুছে ফেলব</div>
         </button>
       </div>
     </div>
 
     <!-- STAGE 4: FEEDBACK -->
-    <div id="stage-feedback" class="stage-view" style="display:none;">
-      <h1>📝 মতামত ও মূল্যায়ন</h1>
-      <h2>২৪টি মেসেজ সম্পন্ন হয়েছে। আপনার মূল্যবান প্রতিক্রিয়া জানান।</h2>
+    <div id="stage-feedback" class="stage-content" style="display:none;">
+      <h2 class="stage-title">📝 মতামত ও মূল্যায়ন</h2>
+      <p class="stage-subtitle">২৪টি বার্তা সম্পন্ন হয়েছে। আপনার মূল্যবান প্রতিক্রিয়া জানান।</p>
 
-      <div class="form-group" style="background:#f9fafb; padding:14px; border-radius:10px;">
-        <label>১. প্রদর্শিত সতর্কবার্তাগুলো আপনার সিদ্ধান্ত নিতে কতটা সহায়ক ছিল?</label>
-        <div class="rating-row">
+      <div class="form-group" style="background:#f8fafc; padding:16px; border-radius:12px; border:1px solid #e2e8f0;">
+        <label>১. প্রদর্শিত সতর্কবার্তা ও তথ্যসমূহ আপনার সিদ্ধান্ত নিতে কতটা সহায়ক ছিল?</label>
+        <div class="rating-group">
           <button type="button" class="rating-btn" onclick="setRating(1)">১</button>
           <button type="button" class="rating-btn" onclick="setRating(2)">২</button>
           <button type="button" class="rating-btn" onclick="setRating(3)">৩</button>
           <button type="button" class="rating-btn active" onclick="setRating(4)">৪</button>
           <button type="button" class="rating-btn" onclick="setRating(5)">৫</button>
         </div>
-        <div style="display:flex; justify-content:space-between; font-size:11px; color:#6b7280;">
-          <span>একদমই সহায়ক নয়</span>
-          <span>অত্যন্ত সহায়ক</span>
+        <div style="display:flex; justify-content:space-between; font-size:11px; color:#64748b;">
+          <span>১ = একদমই সহায়ক নয়</span>
+          <span>৫ = অত্যন্ত সহায়ক</span>
         </div>
       </div>
 
       <div class="form-group">
         <label>২. সিদ্ধান্ত নিতে কোন বিষয়টি সবচেয়ে বেশি সাহায্য করেছিল?</label>
-        <textarea id="fb-helped" rows="2" placeholder="যেমন: সতর্কবার্তার কারণ, প্রেরকের নাম, ইত্যাদি"></textarea>
+        <textarea id="fb-helped" rows="2" placeholder="যেমন: সতর্কবার্তার কারণ, প্রেক্ষাপটের পরিস্থিতি, ইত্যাদি"></textarea>
       </div>
 
       <div class="form-group">
-        <label>৩. কোনো সতর্কতা বা মেসেজ কি বিভ্রান্তিকর মনে হয়েছিল?</label>
+        <label>৩. কোনো বার্তা বা প্রেক্ষাপট কি বিভ্রান্তিকর মনে হয়েছিল?</label>
         <textarea id="fb-confusing" rows="2" placeholder="(ঐচ্ছিক)"></textarea>
       </div>
 
@@ -491,33 +558,31 @@ html_template = """<!DOCTYPE html>
         <textarea id="fb-disagree" rows="2" placeholder="(ঐচ্ছিক)"></textarea>
       </div>
 
-      <button class="btn-submit" onclick="finishFeedback()">জমা দিন এবং সমাপ্তি দেখুন ➜</button>
+      <button class="btn-primary" onclick="finishFeedback()">জমা দিন এবং সমাপ্তি দেখুন ➜</button>
     </div>
 
-    <!-- STAGE 5: DEBRIEF & COMPLETION -->
-    <div id="stage-debrief" class="stage-view" style="display:none;">
+    <!-- STAGE 5: DEBRIEF -->
+    <div id="stage-debrief" class="stage-content" style="display:none;">
       <div style="text-align:center; font-size:44px; margin-bottom:8px;">🎉</div>
-      <h1 style="text-align:center;">অংশগ্রহণের জন্য আন্তরিক ধন্যবাদ!</h1>
-      <p style="text-align:center; font-size:12.5px; color:#6b7280; margin-bottom:16px;">
-        আপনার প্রতিক্রিয়া বাংলা সাইবার নিরাপত্তা গবেষণায় সরাসরি ভূমিকা রাখবে।
-      </p>
+      <h1 class="stage-title" style="text-align:center; font-size:20px;">অংশগ্রহণের জন্য আন্তরিক ধন্যবাদ!</h1>
+      <p class="stage-subtitle" style="text-align:center;">আপনার প্রতিক্রিয়া বাংলা সাইবার নিরাপত্তা গবেষণায় সরাসরি ভূমিকা রাখবে।</p>
 
-      <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:12px; padding:14px; text-align:center; margin-bottom:16px;">
-        <span style="font-size:11px; color:#065f46; font-weight:600; display:block;">অনন্য সমাপ্তি কোড</span>
+      <div style="background:#ecfdf5; border:1px solid #a7f3d0; border-radius:14px; padding:14px; text-align:center; margin-bottom:16px;">
+        <span style="font-size:11px; color:#065f46; font-weight:700; display:block;">অনন্য সমাপ্তি কোড</span>
         <div style="font-size:18px; font-weight:700; color:#047857; letter-spacing:2px; margin:4px 0;" id="debrief-code">
           EWU-HCI-001-A7F2
         </div>
       </div>
 
-      <div style="background:#fffbeb; border:1px solid #fef3c7; border-radius:10px; padding:12px; font-size:12px; color:#92400e; line-height:1.6; margin-bottom:16px;">
-        🛡️ <strong>মনে রাখুন:</strong> কোনো স্কলারশিপে প্রসেসিং ফি চাওয়া হয় না, গুগল ফর্মে কখনো NID/OTP দেবেন না এবং সন্দেহ হলে সরাসরি ১৬২৪৭ বা ১৬০০০ হটলাইনে যাচাই করুন।
+      <div style="background:#fffbeb; border:1px solid #fef3c7; border-radius:12px; padding:14px; font-size:12.5px; color:#78350f; line-height:1.6; margin-bottom:16px;">
+        🛡️ <strong>মনে রাখুন:</strong> কোনো স্কলারশিপে প্রসেসিং ফি চাওয়া হয় না, গুগল ফর্মে কখনো NID/OTP দেবেন না এবং সন্দেহ হলে সরাসরি অফিসিয়াল হটলাইনে যাচাই করুন।
       </div>
 
-      <button class="btn-submit" onclick="exportLocalCSV()" style="background:#10b981; margin-bottom:8px;">
+      <button class="btn-primary" onclick="exportLocalCSV()" style="background:#10b981; margin-bottom:8px;">
         📥 গবেষণার CSV ফাইল ডাউনলোড করুন
       </button>
 
-      <button class="btn-submit" onclick="resetExperiment()" style="background:#6b7280;">
+      <button class="btn-primary" onclick="resetExperiment()" style="background:#475569;">
         🔄 পুনরায় শুরু করুন
       </button>
     </div>
@@ -525,10 +590,8 @@ html_template = """<!DOCTYPE html>
   </div>
 
   <script>
-    // Stimuli Data (Frozen 26 items)
     const masterStimuli = STIMULI_DATA_PLACEHOLDER;
 
-    // State
     let currentCondition = 'Condition_B';
     let currentParticipantId = 'PID-001';
     let isPractice = true;
@@ -538,7 +601,6 @@ html_template = """<!DOCTYPE html>
     let currentIndex = 0;
     let trialStartTime = performance.now();
     let recordedTrials = [];
-    let selectedRating = 4;
 
     function switchCondition(cond) {
       currentCondition = cond;
@@ -576,12 +638,14 @@ html_template = """<!DOCTYPE html>
       const cur = activeQueue[currentIndex];
       if (!cur) return;
 
+      const avatar = (cur.sender_header || 'M').trim().charAt(0).toUpperCase();
+      document.getElementById('ui-avatar').textContent = avatar;
       document.getElementById('ui-sender').textContent = cur.sender_header;
       document.getElementById('ui-time').textContent = cur.display_timestamp;
       document.getElementById('ui-bubble-meta').textContent = cur.sender_header + ' • ' + cur.display_timestamp;
       document.getElementById('ui-sms-text').textContent = cur.sms_text;
 
-      // Scenario
+      // Layer 1: Scenario Context Card (Present on ALL messages)
       const scenBox = document.getElementById('ui-scenario');
       if (cur.scenario_context && cur.scenario_context.trim().length > 0) {
         scenBox.style.display = 'block';
@@ -590,17 +654,19 @@ html_template = """<!DOCTYPE html>
         scenBox.style.display = 'none';
       }
 
-      // Warning Banner
+      // Layer 2: Warning Banner (The ONLY experimental difference)
       const warnBox = document.getElementById('ui-warning');
       if (cur.warning_present) {
         warnBox.style.display = 'flex';
-        const wText = currentCondition === 'Condition_A' ? cur.condition_a_warning : cur.condition_b_warning;
+        const wText = currentCondition === 'Condition_A' 
+          ? 'বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।' 
+          : cur.condition_b_warning;
         document.getElementById('ui-warning-text').textContent = wText;
       } else {
         warnBox.style.display = 'none';
       }
 
-      // Progress
+      // Progress Tracker
       const total = activeQueue.length;
       const progressPercent = Math.round(((currentIndex + 1) / total) * 100);
       document.getElementById('ui-progress-fill').style.width = progressPercent + '%';
@@ -634,7 +700,7 @@ html_template = """<!DOCTYPE html>
         is_false_rejection: isFalseRejection,
         response_latency_ms: latencyMs,
         is_tab_switched: false,
-        material_version: '1.0'
+        material_version: 'v2.0-middle-ground'
       });
 
       if (currentIndex < activeQueue.length - 1) {
@@ -642,9 +708,8 @@ html_template = """<!DOCTYPE html>
         updateTrialUI();
       } else {
         if (isPractice) {
-          alert('অনুশীলনী সম্পন্ন হয়েছে! এবার আসল ২৪টি বার্তা শুরু হচ্ছে।');
+          alert('অনুশীলনী সম্পন্ন হয়েছে! এবার মূল ২৪টি বার্তা শুরু হচ্ছে।');
           isPractice = false;
-          // Shuffle experimental items
           activeQueue = [...experimentalList].sort(() => Math.random() - 0.5);
           currentIndex = 0;
           updateTrialUI();
@@ -655,7 +720,6 @@ html_template = """<!DOCTYPE html>
     }
 
     function setRating(val) {
-      selectedRating = val;
       document.querySelectorAll('.rating-btn').forEach((btn, idx) => {
         btn.classList.toggle('active', (idx + 1) === val);
       });
@@ -708,4 +772,4 @@ with open(r'c:\Mahi\RA work\bangla-scam-study\public\preview.html', 'w', encodin
 with open(r'c:\Mahi\RA work\bangla-scam-study\index.html', 'w', encoding='utf-8') as f:
     f.write(final_html)
 
-print('Generated preview.html and index.html successfully')
+print('Generated preview.html and index.html successfully with Middle-Ground design!')

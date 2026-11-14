@@ -10,7 +10,8 @@ export default async function handler(req, res) {
     const {
       participant_id, assigned_condition, is_practice, display_order,
       message_id, context_category, true_label, warning_present,
-      warning_category, user_choice, response_latency_ms, is_tab_switched
+      warning_category, user_choice, response_latency_ms, is_tab_switched,
+      material_version
     } = req.body;
 
     // Derived scoring variables
@@ -36,7 +37,7 @@ export default async function handler(req, res) {
           response_latency_ms: parseFloat(response_latency_ms) || 0,
           is_tab_switched: Boolean(is_tab_switched),
           timestamp_utc: new Date().toISOString(),
-          material_version: '1.0',
+          material_version: material_version || 'v2.0-middle-ground',
         });
 
       if (error) throw error;

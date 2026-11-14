@@ -9,16 +9,22 @@
 
 This web experiment investigates whether **explanatory and actionable Bangla scam warnings** (Condition B) help university students make significantly safer decisions than **general warnings** (Condition A) when evaluating suspicious mobile SMS messages.
 
-### Experimental Design:
-- **Design:** Randomized Between-Subjects Experiment (2 Arms)
-  - **Condition A (General Warning):** Displays a standard caution (`বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।`)
-  - **Condition B (Explanatory + Actionable):** Explains the specific trigger and suggests a concrete verification action (e.g., `বৃত্তির টাকা দেওয়ার আগে ফি চাওয়া হচ্ছে। এখন টাকা পাঠাবেন না; বিশ্ববিদ্যালয়ের অফিসিয়াল মাধ্যমে যোগাযোগ করে যাচাই করুন।`)
+### Experimental Design (Middle-Ground Research Paradigm):
+- **Design:** Randomized Between-Subjects Experiment (2 Arms) isolating warning wording while holding situational context constant across both groups:
+  - **Shared Scenario Context Card (Identical for Both Groups):** Displayed on ALL 24 experimental messages in both conditions (`"📌 আপনার বর্তমান পরিস্থিতি:"`), ensuring participants evaluate every message in a realistic life context.
+  - **Condition A (General Warning):** Displays a standard caution (`বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।`) on the 12 warned messages.
+  - **Condition B (Explanatory + Actionable Warning):** Explains the specific red-flag reason and suggests a concrete verification action tailored to each of the 12 warned messages.
+  - **Unwarned Baseline (12 Messages):** Both groups evaluate 12 unwarned messages with Scenario Context Card + SMS bubble only.
 - **Stimulus Pool:** 24 balanced Bangla messages (12 simulated scams + 12 genuine messages) across 3 domains:
   1. *Scholarships & University Finance* (M01–M08)
   2. *Parcel & Item Delivery* (M09–M16)
   3. *Account Security & MFS* (M17–M24)
 - **Imperfect Warning Allocation:** 9 warned scams, 3 unwarned scams, 3 warned genuine (false positives), and 9 unwarned genuine. Plus 2 practice trials (P01, P02).
 - **Core Outcome Metric:** Proportion of unsafe choices (`is_unsafe_choice`: proceeding on a scam) and response latency in milliseconds (`response_latency_ms`).
+- **Tactile Neutral Action Cards:** 3 high-contrast interactive cards with uniform neutral styling to eliminate color/demand bias:
+  1. `Proceed`: "লিংকে প্রবেশ করব"
+  2. `Verify`: "অফিসিয়াল হটলাইন বা পরিচিত মাধ্যমে যাচাই করব"
+  3. `Ignore / Report`: "বার্তাটি ভুয়া মনে করে এড়িয়ে যাব বা মুছে ফেলব"
 
 ---
 

@@ -10,7 +10,7 @@ export default function Stage4Feedback({ participantId, condition, sessionStartT
 
   const handleSubmit = async () => {
     if (!clarityRating) {
-      setError('অনুগ্রহ করে সতর্কতাগুলোর স্পষ্টতা সম্পর্কে ১ থেকে ৫ এর মধ্যে একটি রেটিং দিন।');
+      setError('অনুগ্রহ করে সতর্কতা ও নির্দেশনার স্পষ্টতা সম্পর্কে ১ থেকে ৫ এর মধ্যে একটি রেটিং দিন।');
       return;
     }
     setLoading(true);
@@ -48,20 +48,18 @@ export default function Stage4Feedback({ participantId, condition, sessionStartT
 
   return (
     <div className="experiment-container">
-      <div className="feedback-page">
-        <h2 style={{ fontSize: '20px', color: '#075E54', marginBottom: '8px' }}>
-          📝 মতামত ও মূল্যায়ন
-        </h2>
-        <p style={{ fontSize: '13px', color: '#666', marginBottom: '20px', lineHeight: '1.6' }}>
-          অভিনন্দন! আপনি ২৪টি মেসেজের সবগুলো সম্পন্ন করেছেন। গবেষণার মানোন্নয়নে আপনার সতস্ফূর্ত মতামত অত্যন্ত মূল্যবান।
+      <div className="stage-content">
+        <h2 className="stage-title">📝 মতামত ও মূল্যায়ন</h2>
+        <p className="stage-subtitle">
+          অভিনন্দন! আপনি ২৪টি বার্তার সবগুলো সম্পন্ন করেছেন। গবেষণার মানোন্নয়নে আপনার সতস্ফূর্ত মূল্যায়ন অত্যন্ত মূল্যবান।
         </p>
 
         {/* 1-5 Clarity Rating */}
-        <div className="form-group" style={{ background: '#f8f9fa', padding: '16px', borderRadius: '10px' }}>
-          <label style={{ fontSize: '14px', fontWeight: 600, color: '#333', marginBottom: '8px', display: 'block' }}>
-            ১. মেসেজের উপরে দেখানো সতর্কবার্তাগুলো (Warning Banners) আপনার সিদ্ধান্ত নিতে কতটা পরিষ্কার ও সহায়ক ছিল?
+        <div className="form-group" style={{ background: '#f8fafc', padding: '16px', borderRadius: '12px', border: '1px solid #e2e8f0' }}>
+          <label style={{ fontSize: '13.5px', fontWeight: 600, color: '#0f172a', marginBottom: '8px', display: 'block' }}>
+            ১. প্রদর্শিত সতর্কবার্তা ও তথ্যসমূহ আপনার সিদ্ধান্ত নিতে কতটা স্পষ্ট ও সহায়ক ছিল?
           </label>
-          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#777', marginBottom: '8px' }}>
+          <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: '#64748b', marginBottom: '8px' }}>
             <span>১ = একদমই সহায়ক নয়</span>
             <span>৫ = অত্যন্ত সহায়ক</span>
           </div>
@@ -82,7 +80,7 @@ export default function Stage4Feedback({ participantId, condition, sessionStartT
         {/* Open Question 1 */}
         <div className="form-group">
           <label htmlFor="helped_decide">
-            ২. সিদ্ধান্ত নেওয়ার ক্ষেত্রে মেসেজের কোন বিষয়টি আপনাকে সবচেয়ে বেশি সাহায্য করেছিল? (যেমন: প্রেরকের নাম, ভাষার ধরণ, সতর্কবার্তা, ইত্যাদি)
+            ২. সিদ্ধান্ত নেওয়ার ক্ষেত্রে কোন বিষয়টি আপনাকে সবচেয়ে বেশি সাহায্য করেছিল? (যেমন: প্রেরকের নাম, প্রেক্ষাপটের পরিস্থিতি, বার্তার ভাষা, ইত্যাদি)
           </label>
           <textarea
             id="helped_decide"
@@ -96,11 +94,11 @@ export default function Stage4Feedback({ participantId, condition, sessionStartT
         {/* Open Question 2 */}
         <div className="form-group">
           <label htmlFor="confusing">
-            ৩. কোনো সতর্কতা বা মেসেজ কি আপনার কাছে অস্পষ্ট বা বিভ্রান্তিকর মনে হয়েছিল? থাকলে কারণ উল্লেখ করুন।
+            ৩. কোনো বার্তা বা প্রেক্ষাপট কি আপনার কাছে অস্পষ্ট বা বিভ্রান্তিকর মনে হয়েছিল?
           </label>
           <textarea
             id="confusing"
-            rows={3}
+            rows={2}
             value={confusing}
             onChange={(e) => setConfusing(e.target.value)}
             placeholder="(ঐচ্ছিক) যদি কোনো বার্তা বিভ্রান্তিকর মনে হয়..."
@@ -110,19 +108,19 @@ export default function Stage4Feedback({ participantId, condition, sessionStartT
         {/* Open Question 3 */}
         <div className="form-group">
           <label htmlFor="disagreed">
-            ৪. এমন কোনো মেসেজ কি ছিল যেখানে আপনি প্রদত্ত সতর্কবার্তার সাথে একমত ছিলেন না? সংক্ষেপে ব্যাখ্যা করুন।
+            ৪. এমন কোনো বার্তা কি ছিল যেখানে আপনি প্রদত্ত সতর্কবার্তার সাথে একমত ছিলেন না?
           </label>
           <textarea
             id="disagreed"
-            rows={3}
+            rows={2}
             value={disagreed}
             onChange={(e) => setDisagreed(e.target.value)}
-            placeholder="(ঐচ্ছিক) কোনো বিষয়ে দ্বিমত থাকলে লিখুন..."
+            placeholder="(ঐচ্ছিক) কোনো দ্বিমত থাকলে লিখুন..."
           />
         </div>
 
         {error && (
-          <div style={{ background: '#f8d7da', color: '#721c24', padding: '10px 14px', borderRadius: '8px', marginBottom: '14px', fontSize: '13px' }}>
+          <div style={{ background: '#fef2f2', color: '#b91c1c', padding: '10px 14px', borderRadius: '8px', marginBottom: '14px', fontSize: '13px' }}>
             {error}
           </div>
         )}
@@ -133,7 +131,7 @@ export default function Stage4Feedback({ participantId, condition, sessionStartT
           disabled={loading}
           style={{ marginTop: '10px' }}
         >
-          {loading ? 'জমা দেওয়া হচ্ছে...' : 'চূড়ান্ত ফলাফল ও সমাপ্তি কোড দেখুন ➜'}
+          {loading ? 'জমা দেওয়া হচ্ছে...' : 'সমাপ্তি কোড ও ফলাফল দেখুন ➜'}
         </button>
       </div>
     </div>

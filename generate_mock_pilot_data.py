@@ -77,7 +77,7 @@ for p in participants_data:
             "is_false_rejection": 1 if (stim['true_label'] == 'Genuine' and choice == 'Ignore') else 0,
             "response_latency_ms": latency,
             "is_tab_switched": False,
-            "material_version": "1.0"
+            "material_version": "v2.0-middle-ground"
         })
 
     # 2. Experimental trials (24 items shuffled)
@@ -129,7 +129,7 @@ for p in participants_data:
             "is_false_rejection": is_false_rej,
             "response_latency_ms": latency,
             "is_tab_switched": False,
-            "material_version": "1.0"
+            "material_version": "v2.0-middle-ground"
         })
 
 # Write participants.csv

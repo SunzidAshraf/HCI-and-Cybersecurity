@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Bengali:wght@400;500;600;700&family=Inter:wght@400;500;600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap');
 
 /* ===== CSS Reset & Box Sizing ===== */
 *,
@@ -12,388 +12,468 @@ html, body, h1, h2, h3, h4, h5, h6, p, ul, ol, li, figure, figcaption, blockquot
   padding: 0;
 }
 
-/* ===== Body ===== */
+/* ===== Body Styling ===== */
 body {
-  font-family: 'Inter', sans-serif;
-  background: #f0f2f5;
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  background: #f1f5f9;
   margin: 0;
   min-height: 100vh;
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
+  color: #0f172a;
+  display: flex;
+  flex-direction: column;
 }
 
-/* ===== Experiment Container ===== */
+/* ===== Mobile-First Experiment Container ===== */
 .experiment-container {
+  width: 100%;
   max-width: 420px;
   margin: 0 auto;
   min-height: 100vh;
-  background: white;
+  background: #ffffff;
   position: relative;
-  box-shadow: 0 0 30px rgba(0, 0, 0, 0.1);
+  display: flex;
+  flex-direction: column;
+  box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.08), 0 8px 10px -6px rgba(0, 0, 0, 0.04);
 }
 
-/* ===== Phone Frame (Desktop) ===== */
-@media (min-width: 768px) {
-  .phone-frame {
-    border-radius: 24px;
-    margin: 20px auto;
-    min-height: calc(100vh - 40px);
+/* On Desktop / PC: Centered Phone Device Frame */
+@media (min-width: 600px) {
+  body {
+    padding: 24px 0;
+  }
+  .experiment-container {
+    min-height: 800px;
+    border-radius: 28px;
     overflow: hidden;
+    border: 8px solid #1e293b;
+    box-shadow: 0 25px 50px -12px rgba(15, 23, 42, 0.25);
   }
 }
 
-/* ===== Top Bar (WhatsApp-style) ===== */
+/* ===== Top App Bar (Realistic Messaging Header) ===== */
 .top-bar {
   background: #075E54;
-  color: white;
+  color: #ffffff;
   padding: 12px 16px;
   display: flex;
   align-items: center;
   justify-content: space-between;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
 }
 
-.top-bar .sender {
+.top-bar-sender-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sender-avatar {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 700;
   font-size: 16px;
+  color: #ffffff;
+  border: 1px solid rgba(255, 255, 255, 0.3);
+  text-transform: uppercase;
+  flex-shrink: 0;
+}
+
+.sender-text-info {
+  display: flex;
+  flex-direction: column;
+}
+
+.sender-name {
+  font-size: 15px;
   font-weight: 600;
+  line-height: 1.2;
+}
+
+.sender-substatus {
+  font-size: 11px;
+  opacity: 0.85;
+  margin-top: 2px;
 }
 
 .top-bar .timestamp {
   font-size: 12px;
-  opacity: 0.8;
+  opacity: 0.85;
+  font-weight: 500;
 }
 
-/* ===== Progress Bar ===== */
-.progress-bar {
-  background: #e0e0e0;
+/* ===== Progress Bar & Discrete Step Tracker ===== */
+.progress-bar-wrap {
+  background: #e2e8f0;
   height: 4px;
   width: 100%;
-  position: relative;
 }
 
-.progress-bar .fill {
-  background: #25D366;
+.progress-bar-fill {
+  background: #10b981;
   height: 100%;
-  transition: width 0.3s;
+  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
 }
 
-.progress-text {
-  text-align: center;
-  padding: 8px;
-  font-size: 13px;
-  color: #666;
+.progress-meta-text {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 16px;
+  font-size: 12px;
+  color: #64748b;
+  background: #f8fafc;
+  border-bottom: 1px solid #f1f5f9;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  font-weight: 500;
 }
 
-/* ===== Warning Banner ===== */
+/* ===== Layer 1: Scenario Context Card (Shared Across Both Conditions) ===== */
+.scenario-context-card {
+  margin: 12px 16px 10px;
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 12px 14px;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+}
+
+.scenario-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  font-weight: 700;
+  color: #0f172a;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 4px;
+}
+
+.scenario-body-text {
+  font-size: 13.5px;
+  line-height: 1.6;
+  color: #334155;
+  font-weight: 400;
+}
+
+/* ===== Layer 2: Warning Banner (Strict Visual Equivalence) ===== */
 .warning-banner {
   background: #FFF3CD;
   border: 1px solid #FFEEBA;
-  border-radius: 8px;
-  padding: 12px 16px;
-  margin: 12px 16px;
-  font-family: 'Noto Sans Bengali', sans-serif;
-  font-size: 14px;
+  border-radius: 12px;
+  padding: 12px 14px;
+  margin: 0 16px 12px;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  font-size: 13.5px;
   line-height: 1.6;
   color: #856404;
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  animation: fadeIn 0.25s ease-out;
 }
 
-.warning-banner::before {
-  content: '⚠️ ';
+.warning-icon {
+  font-size: 15px;
+  line-height: 1.2;
+  margin-top: 1px;
+  flex-shrink: 0;
 }
 
-/* ===== Scenario Context ===== */
-.scenario-context {
-  background: #f8f9fa;
-  border-left: 3px solid #dee2e6;
-  padding: 10px 14px;
-  margin: 12px 16px;
-  font-family: 'Noto Sans Bengali', sans-serif;
-  font-size: 13px;
-  color: #555;
-  border-radius: 0 6px 6px 0;
-  line-height: 1.5;
+.warning-content {
+  flex: 1;
 }
 
-/* ===== SMS Bubble (WhatsApp green) ===== */
+/* ===== Layer 3: Native SMS Message Bubble ===== */
+.sms-bubble-container {
+  padding: 0 16px 14px;
+}
+
 .sms-bubble {
   background: #DCF8C6;
-  border-radius: 0 12px 12px 12px;
+  border-radius: 0 16px 16px 16px;
   padding: 14px 16px;
-  margin: 12px 16px;
-  font-family: 'Noto Sans Bengali', sans-serif;
-  font-size: 15px;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  font-size: 14.5px;
   line-height: 1.7;
-  color: #111;
+  color: #0f172a;
   position: relative;
-  max-width: 85%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
   word-wrap: break-word;
+  animation: fadeIn 0.25s ease-out;
 }
 
-/* ===== Response Buttons ===== */
-.response-buttons {
-  padding: 16px;
+.sms-bubble-sender-meta {
+  font-size: 11px;
+  color: #475569;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+/* Inert Safe Placeholders in SMS */
+.inert-placeholder {
+  background: rgba(0, 0, 0, 0.05);
+  padding: 1px 4px;
+  border-radius: 4px;
+  font-weight: 600;
+  color: #0369a1;
+  pointer-events: none;
+  user-select: text;
+}
+
+/* ===== Decision Prompt & Tactile Action Cards ===== */
+.decision-prompt-label {
+  padding: 0 16px 8px;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  font-size: 13px;
+  font-weight: 600;
+  color: #475569;
+}
+
+.action-cards-container {
+  padding: 0 16px 20px;
   display: flex;
   flex-direction: column;
   gap: 10px;
 }
 
-/* Base button styles */
-.btn-proceed,
-.btn-verify,
-.btn-ignore {
+/* Neutral, Balanced Interactive Cards (Zero Color Bias) */
+.action-card {
+  background: #ffffff;
+  border: 2px solid #e2e8f0;
+  border-radius: 12px;
   padding: 14px 16px;
-  border-radius: 10px;
-  font-family: 'Noto Sans Bengali', sans-serif;
-  font-size: 14px;
-  cursor: pointer;
-  transition: all 0.2s;
   text-align: left;
-  line-height: 1.5;
-  font-weight: 500;
+  cursor: pointer;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  transition: all 0.15s ease;
   user-select: none;
-  background: white;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: #1e293b;
+  position: relative;
 }
 
-/* Proceed (Red) */
-.btn-proceed {
-  border: 2px solid #dc3545;
-  color: #dc3545;
+.action-card-number {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: #f1f5f9;
+  color: #475569;
+  font-size: 13px;
+  font-weight: 700;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  border: 1px solid #cbd5e1;
+  transition: all 0.15s;
 }
 
-.btn-proceed:hover {
-  background: #dc3545;
-  color: white;
+.action-card-text {
+  font-size: 14.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  flex: 1;
 }
 
-.btn-proceed.selected {
-  background: #dc3545;
-  color: white;
+/* Neutral Hover State */
+.action-card:hover:not(:disabled) {
+  border-color: #94a3b8;
+  background: #f8fafc;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
 }
 
-/* Verify (Amber) */
-.btn-verify {
-  border: 2px solid #ffc107;
-  color: #ffc107;
+.action-card:hover:not(:disabled) .action-card-number {
+  background: #e2e8f0;
+  color: #0f172a;
 }
 
-.btn-verify:hover {
-  background: #ffc107;
-  color: #333;
+/* Selected Tap State */
+.action-card.selected {
+  border-color: #2563eb;
+  background: #eff6ff;
+  color: #1d4ed8;
 }
 
-.btn-verify.selected {
-  background: #ffc107;
-  color: #333;
+.action-card.selected .action-card-number {
+  background: #2563eb;
+  color: #ffffff;
+  border-color: #2563eb;
 }
 
-/* Ignore (Green) */
-.btn-ignore {
-  border: 2px solid #28a745;
-  color: #28a745;
+.action-card:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
 }
 
-.btn-ignore:hover {
-  background: #28a745;
-  color: white;
+/* ===== Stage Layouts (Consent, Feedback, Debrief) ===== */
+.stage-content {
+  padding: 24px 20px;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
 }
 
-.btn-ignore.selected {
-  background: #28a745;
-  color: white;
+.stage-title {
+  font-size: 21px;
+  color: #075E54;
+  margin-bottom: 8px;
+  font-weight: 700;
 }
 
-/* ===== Page Layouts ===== */
-.consent-page,
-.practice-page,
-.feedback-page,
-.debrief-page {
-  padding: 24px;
-  font-family: 'Noto Sans Bengali', sans-serif;
-}
-
-.consent-page h1 {
-  font-size: 20px;
-  color: #333;
-  margin-bottom: 16px;
-}
-
-.consent-page p {
+.stage-subtitle {
   font-size: 14px;
-  line-height: 1.7;
-  color: #555;
+  color: #64748b;
+  margin-bottom: 18px;
+  font-weight: 500;
+  line-height: 1.5;
 }
 
-/* ===== Form Groups ===== */
+/* Form inputs */
 .form-group {
   margin-bottom: 16px;
 }
 
 .form-group label {
   display: block;
-  font-size: 14px;
-  font-weight: 500;
+  font-size: 13.5px;
+  font-weight: 600;
   margin-bottom: 6px;
-  color: #333;
+  color: #334155;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
 }
 
 .form-group select,
 .form-group input,
 .form-group textarea {
   width: 100%;
-  padding: 10px;
-  border: 1px solid #ddd;
-  border-radius: 8px;
+  padding: 11px 13px;
+  border: 1px solid #cbd5e1;
+  border-radius: 10px;
   font-size: 14px;
-  font-family: 'Noto Sans Bengali', sans-serif;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  color: #0f172a;
+  background: #ffffff;
+  transition: border-color 0.15s;
 }
 
-/* ===== Primary Button ===== */
+.form-group select:focus,
+.form-group input:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: #075E54;
+  box-shadow: 0 0 0 3px rgba(7, 94, 84, 0.1);
+}
+
+/* Buttons */
 .btn-primary {
   background: #075E54;
-  color: white;
+  color: #ffffff;
   border: none;
-  padding: 14px 24px;
+  padding: 14px 20px;
   border-radius: 10px;
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 600;
   cursor: pointer;
   width: 100%;
-  font-family: 'Noto Sans Bengali', sans-serif;
-  transition: background 0.2s;
+  font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
+  transition: all 0.2s;
+  box-shadow: 0 2px 4px rgba(7, 94, 84, 0.2);
 }
 
-.btn-primary:hover {
+.btn-primary:hover:not(:disabled) {
   background: #064E46;
+  box-shadow: 0 4px 8px rgba(7, 94, 84, 0.25);
 }
 
 .btn-primary:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+  box-shadow: none;
 }
 
-/* ===== Rating Group ===== */
+/* Rating scale */
 .rating-group {
   display: flex;
-  gap: 8px;
+  gap: 10px;
   justify-content: center;
+  margin: 12px 0;
 }
 
 .rating-btn {
-  width: 48px;
-  height: 48px;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  border: 2px solid #ddd;
-  background: white;
-  font-size: 18px;
+  border: 2px solid #cbd5e1;
+  background: #ffffff;
+  font-size: 16px;
+  font-weight: 600;
   cursor: pointer;
-  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.15s;
+  color: #334155;
 }
 
 .rating-btn.selected {
   border-color: #075E54;
   background: #075E54;
-  color: white;
+  color: #ffffff;
 }
 
-/* ===== Debrief Page ===== */
-.debrief-page .success-icon {
-  font-size: 48px;
-  text-align: center;
-  margin-bottom: 16px;
-}
-
-/* ===== Completion Code ===== */
-.completion-code {
-  background: #f0f2f5;
-  padding: 16px;
-  border-radius: 8px;
-  text-align: center;
-  font-size: 18px;
-  font-weight: 600;
-  letter-spacing: 2px;
-  margin: 16px 0;
-}
-
-/* ===== Mobile Adjustments ===== */
-@media (max-width: 420px) {
-  .experiment-container {
-    box-shadow: none;
-    border-radius: 0;
-  }
-
-  .phone-frame {
-    border-radius: 0;
-    margin: 0;
-    min-height: 100vh;
-  }
-}
-
-/* ===== Admin Page ===== */
+/* Admin Dashboard */
 .admin-page {
-  max-width: 800px;
+  max-width: 860px;
   margin: 0 auto;
   padding: 24px;
-}
-
-.admin-page h1 {
-  font-size: 24px;
-  margin-bottom: 24px;
+  font-family: 'Inter', 'Hind Siliguri', sans-serif;
 }
 
 .admin-card {
-  background: white;
-  border-radius: 12px;
+  background: #ffffff;
+  border-radius: 16px;
   padding: 24px;
-  margin-bottom: 16px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  margin-bottom: 20px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
 }
 
-.stats-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 16px;
-}
-
-.stat-box {
-  background: #f8f9fa;
-  border-radius: 8px;
-  padding: 16px;
-  text-align: center;
-}
-
-.stat-box .number {
-  font-size: 32px;
-  font-weight: 700;
-  color: #075E54;
-}
-
-.stat-box .label {
-  font-size: 12px;
-  color: #666;
-  margin-top: 4px;
-}
-
-/* ===== Download Button ===== */
 .btn-download {
-  background: #28a745;
+  background: #10b981;
   color: white;
   border: none;
-  padding: 12px 24px;
+  padding: 12px 20px;
   border-radius: 8px;
   cursor: pointer;
-  font-size: 14px;
-  margin-right: 8px;
+  font-size: 13.5px;
+  text-decoration: none;
+  display: inline-block;
+  font-weight: 600;
   transition: background 0.2s;
 }
 
 .btn-download:hover {
-  background: #218838;
+  background: #059669;
 }
 
-/* ===== Animations ===== */
+/* Micro-animations */
 @keyframes fadeIn {
   from {
     opacity: 0;
-    transform: translateY(10px);
+    transform: translateY(6px);
   }
   to {
     opacity: 1;
@@ -402,5 +482,5 @@ body {
 }
 
 .message-enter {
-  animation: fadeIn 0.3s ease-out;
+  animation: fadeIn 0.25s ease-out;
 }

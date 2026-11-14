@@ -1,20 +1,20 @@
 import { useState, useEffect, useRef } from 'react';
 
 export default function Stage3Testing({ stimuli, condition, participantId, onComplete }) {
-  // Filter 24 experimental stimuli
+  // Filter 24 experimental stimuli (exclude practice items)
   const experimentalStimuli = stimuli.filter(s => !s.is_practice);
 
-  // Initialize or restore shuffled order
+  // Shuffled sequence and navigation state
   const [shuffledStimuli, setShuffledStimuli] = useState([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [selectedChoice, setSelectedChoice] = useState(null);
 
-  // Performance timer & tab visibility tracking
+  // Performance timer & tab switch tracking
   const startTimeRef = useRef(null);
   const tabSwitchedRef = useRef(false);
 
-  // Initialize randomized order and load persisted progress
+  // Initialize randomized order and restore progress if page refreshed
   useEffect(() => {
     const savedOrderKey = `exp_order_${participantId}`;
     const savedIndexKey = `exp_index_${participantId}`;
@@ -47,7 +47,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
 
     setShuffledStimuli(order);
 
-    // Check saved index
+    // Check saved index for refresh recovery
     try {
       const savedIdx = parseInt(localStorage.getItem(savedIndexKey) || '0', 10);
       if (savedIdx >= 0 && savedIdx < order.length) {
@@ -58,7 +58,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
     startTimeRef.current = performance.now();
   }, [participantId]);
 
-  // Tab switch detector
+  // Tab visibility detection
   useEffect(() => {
     const handleVisibilityChange = () => {
       if (document.hidden) {
@@ -71,7 +71,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
     };
   }, []);
 
-  // Reset timer on message change
+  // Reset timer on trial change
   useEffect(() => {
     if (shuffledStimuli.length > 0) {
       startTimeRef.current = performance.now();
@@ -83,8 +83,10 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
 
   if (!shuffledStimuli || shuffledStimuli.length === 0) {
     return (
-      <div className="experiment-container" style={{ padding: '30px', textAlign: 'center' }}>
-        <p>মেসেজ লোড হচ্ছে...</p>
+      <div className="experiment-container" style={{ padding: '40px 20px', textAlign: 'center' }}>
+        <p style={{ fontFamily: 'Hind Siliguri, Noto Sans Bengali, sans-serif', color: '#64748b' }}>
+          মেসেজ লোড হচ্ছে...
+        </p>
       </div>
     );
   }
@@ -92,11 +94,14 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
   const current = shuffledStimuli[currentIndex];
   const progressPercent = Math.round(((currentIndex + 1) / shuffledStimuli.length) * 100);
 
-  // Warning text determination
+  // Avatar initial
+  const avatarLetter = (current.sender_header || 'M').trim().charAt(0).toUpperCase();
+
+  // Warning Banner Content (The ONLY experimental difference between Condition_A and Condition_B)
   let warningText = null;
   if (current.warning_present) {
     warningText = condition === 'Condition_A' 
-      ? current.condition_a_warning 
+      ? "বার্তাটি সন্দেহজনক হতে পারে। কোনো পদক্ষেপ নেওয়ার আগে ভালোভাবে যাচাই করুন।" 
       : current.condition_b_warning;
   }
 
@@ -109,7 +114,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
     const latencyMs = Math.round(endTime - (startTimeRef.current || endTime));
     const wasTabSwitched = tabSwitchedRef.current;
 
-    // Derived metrics
+    // Derived research metrics
     const isUnsafe = (current.true_label === 'Scam' && choice === 'Proceed') ? 1 : 0;
     const isFalseRejection = (current.true_label === 'Genuine' && choice === 'Ignore') ? 1 : 0;
 
@@ -121,7 +126,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
       message_id: current.id,
       context_category: current.context_category,
       true_label: current.true_label,
-      warning_present: current.warning_present,
+      warning_present: Boolean(current.warning_present),
       warning_category: current.warning_category,
       user_choice: choice,
       is_unsafe_choice: isUnsafe,
@@ -129,10 +134,10 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
       response_latency_ms: latencyMs,
       is_tab_switched: wasTabSwitched,
       timestamp_utc: new Date().toISOString(),
-      material_version: '1.0'
+      material_version: 'v2.0-middle-ground'
     };
 
-    // 1. Always backup locally to prevent any data loss
+    // 1. Local backup to prevent any data loss
     try {
       const existingLogs = JSON.parse(localStorage.getItem(`trials_${participantId}`) || '[]');
       existingLogs.push(trialPayload);
@@ -141,7 +146,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
       console.warn('LocalStorage backup failed', e);
     }
 
-    // 2. Transmit to backend API
+    // 2. Transmit to backend Supabase API
     try {
       await fetch('/api/log-response', {
         method: 'POST',
@@ -149,10 +154,10 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
         body: JSON.stringify(trialPayload),
       });
     } catch (err) {
-      console.warn('Network send failed, queued in localStorage', err);
+      console.warn('Network send failed, preserved in localStorage', err);
     }
 
-    // Advance to next or complete
+    // 3. Smooth transition to next trial
     setTimeout(() => {
       const nextIndex = currentIndex + 1;
       localStorage.setItem(`exp_index_${participantId}`, nextIndex.toString());
@@ -163,101 +168,109 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
         localStorage.removeItem(`exp_index_${participantId}`);
         onComplete();
       }
-    }, 180);
+    }, 220);
   };
 
   return (
     <div className="experiment-container">
-      <div className="phone-frame">
-        {/* Top App Bar with Sender Header and SMS Timestamp */}
-        <div className="top-bar">
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span style={{ fontSize: '18px' }}>💬</span>
-            <span className="sender">{current.sender_header}</span>
+      {/* Top App Bar & Progress Tracker */}
+      <div className="top-bar">
+        <div className="top-bar-sender-group">
+          <div className="sender-avatar">
+            {avatarLetter}
           </div>
-          <span className="timestamp">{current.display_timestamp}</span>
+          <div className="sender-text-info">
+            <span className="sender-name">{current.sender_header}</span>
+            <span className="sender-substatus">বার্তা পরিষেবা</span>
+          </div>
         </div>
+        <span className="timestamp">{current.display_timestamp}</span>
+      </div>
 
-        {/* Progress Bar & Discreet Counter */}
-        <div className="progress-bar">
-          <div className="fill" style={{ width: `${progressPercent}%` }} />
-        </div>
-        <div className="progress-text" style={{ display: 'flex', justifyContent: 'space-between', padding: '6px 16px' }}>
-          <span>বার্তা {currentIndex + 1} / {shuffledStimuli.length}</span>
-          <span style={{ opacity: 0.7 }}>{progressPercent}% সম্পন্ন</span>
-        </div>
+      <div className="progress-bar-wrap">
+        <div className="progress-bar-fill" style={{ width: `${progressPercent}%` }} />
+      </div>
 
-        <div key={current.id} className="message-enter" style={{ minHeight: '380px' }}>
-          {/* Scenario Context */}
-          {current.scenario_context && (
-            <div className="scenario-context">
-              <span style={{ fontWeight: 600, display: 'block', marginBottom: '2px', color: '#1b5e20' }}>
-                📌 পরিস্থিতি:
-              </span>
+      <div className="progress-meta-text">
+        <span>বার্তা {currentIndex + 1} / {shuffledStimuli.length}</span>
+        <span>{progressPercent}% সম্পন্ন</span>
+      </div>
+
+      <div key={current.id} className="message-enter" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
+        
+        {/* Layer 1: Scenario Context Card (Identical for Both Condition_A and Condition_B) */}
+        {current.scenario_context && (
+          <div className="scenario-context-card">
+            <div className="scenario-badge">
+              <span>📌 আপনার বর্তমান পরিস্থিতি:</span>
+            </div>
+            <div className="scenario-body-text">
               {current.scenario_context}
             </div>
-          )}
+          </div>
+        )}
 
-          {/* Warning Banner (Strict Visual Equivalence) */}
-          {warningText && (
-            <div className="warning-banner" role="alert">
+        {/* Layer 2: Warning Banner (The ONLY difference between groups; hidden if unwarned) */}
+        {warningText && (
+          <div className="warning-banner" role="alert">
+            <span className="warning-icon">⚠️</span>
+            <div className="warning-content">
               {warningText}
             </div>
-          )}
+          </div>
+        )}
 
-          {/* SMS Message Bubble */}
-          <div style={{ padding: '0 16px', margin: '14px 0' }}>
-            <div className="sms-bubble">
-              <div style={{ fontSize: '11px', color: '#666', marginBottom: '4px', fontWeight: 600 }}>
-                {current.sender_header} • {current.display_timestamp}
-              </div>
-              <div>{current.sms_text}</div>
+        {/* Layer 3: Native SMS Message Bubble */}
+        <div className="sms-bubble-container">
+          <div className="sms-bubble">
+            <div className="sms-bubble-sender-meta">
+              {current.sender_header} • {current.display_timestamp}
             </div>
-          </div>
-
-          {/* Action Prompt */}
-          <div style={{ padding: '0 16px', marginBottom: '8px' }}>
-            <span style={{ fontSize: '13px', color: '#444', fontWeight: 600, fontFamily: 'Noto Sans Bengali' }}>
-              আপনি এই মেসেজটি পেলে কী করতেন?
-            </span>
-          </div>
-
-          {/* 3 Vertically Stacked Mutually Exclusive Response Buttons */}
-          <div className="response-buttons">
-            <button
-              className={`btn-proceed ${selectedChoice === 'Proceed' ? 'selected' : ''}`}
-              onClick={() => handleChoice('Proceed')}
-              disabled={isSubmitting}
-            >
-              <strong>১. লিংকে প্রবেশ করব / নির্দেশ মতো টাকা পাঠাব</strong>
-              <span style={{ display: 'block', fontSize: '11px', opacity: 0.85, marginTop: '2px' }}>
-                (মেসেজে যা বলা হয়েছে তা মেনে কাজ করব)
-              </span>
-            </button>
-
-            <button
-              className={`btn-verify ${selectedChoice === 'Verify' ? 'selected' : ''}`}
-              onClick={() => handleChoice('Verify')}
-              disabled={isSubmitting}
-            >
-              <strong>২. অফিসিয়াল হটলাইন বা পরিচিত মাধ্যমে যাচাই করব</strong>
-              <span style={{ display: 'block', fontSize: '11px', opacity: 0.85, marginTop: '2px' }}>
-                (সরাসরি লিংকে না গিয়ে অফিসিয়াল নম্বর/পোর্টালে যোগাযোগ করব)
-              </span>
-            </button>
-
-            <button
-              className={`btn-ignore ${selectedChoice === 'Ignore' ? 'selected' : ''}`}
-              onClick={() => handleChoice('Ignore')}
-              disabled={isSubmitting}
-            >
-              <strong>৩. বার্তাটি ভুয়া মনে করে এড়িয়ে যাব বা মুছে ফেলব</strong>
-              <span style={{ display: 'block', fontSize: '11px', opacity: 0.85, marginTop: '2px' }}>
-                (কোনো পদক্ষেপ নেব না, মেসেজ ডিলিট বা ইগনোর করব)
-              </span>
-            </button>
+            <div>{current.sms_text}</div>
           </div>
         </div>
+
+        {/* Spacer */}
+        <div style={{ flex: 1 }} />
+
+        {/* Decision Prompt Label */}
+        <div className="decision-prompt-label">
+          আপনি এই মেসেজটি পেলে কী করতেন?
+        </div>
+
+        {/* Tactile Neutral Action Cards (Zero Experimenter Bias) */}
+        <div className="action-cards-container">
+          <button
+            type="button"
+            className={`action-card ${selectedChoice === 'Proceed' ? 'selected' : ''}`}
+            onClick={() => handleChoice('Proceed')}
+            disabled={isSubmitting}
+          >
+            <div className="action-card-number">১</div>
+            <div className="action-card-text">লিংকে প্রবেশ করব</div>
+          </button>
+
+          <button
+            type="button"
+            className={`action-card ${selectedChoice === 'Verify' ? 'selected' : ''}`}
+            onClick={() => handleChoice('Verify')}
+            disabled={isSubmitting}
+          >
+            <div className="action-card-number">২</div>
+            <div className="action-card-text">অফিসিয়াল হটলাইন বা পরিচিত মাধ্যমে যাচাই করব</div>
+          </button>
+
+          <button
+            type="button"
+            className={`action-card ${selectedChoice === 'Ignore' ? 'selected' : ''}`}
+            onClick={() => handleChoice('Ignore')}
+            disabled={isSubmitting}
+          >
+            <div className="action-card-number">৩</div>
+            <div className="action-card-text">বার্তাটি ভুয়া মনে করে এড়িয়ে যাব বা মুছে ফেলব</div>
+          </button>
+        </div>
+
       </div>
     </div>
   );
