@@ -6,10 +6,11 @@ with open(r'c:\Mahi\RA work\bangla-scam-study\src\data\stimuli.json', encoding='
 stimuli_js = json.dumps(stimuli, ensure_ascii=False)
 
 html_template = """<!DOCTYPE html>
-<html lang="bn">
+<html lang="bn" translate="no" class="notranslate">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <meta name="google" content="notranslate">
   <title>Understanding Bangla Scam Warnings | Middle-Ground HCI Experiment</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,7 +139,6 @@ html_template = """<!DOCTYPE html>
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
       font-weight: 500;
     }
-    /* Layer 1: Scenario Context Card */
     .scenario-context-card {
       margin: 12px 16px 10px;
       background: #f8fafc;
@@ -154,7 +154,6 @@ html_template = """<!DOCTYPE html>
       font-size: 11.5px;
       font-weight: 700;
       color: #0f172a;
-      letter-spacing: 0.5px;
       margin-bottom: 4px;
     }
     .scenario-body-text {
@@ -162,7 +161,6 @@ html_template = """<!DOCTYPE html>
       line-height: 1.6;
       color: #334155;
     }
-    /* Layer 2: Warning Banner */
     .warning-banner {
       background: #FFF3CD;
       border: 1px solid #FFEEBA;
@@ -187,7 +185,6 @@ html_template = """<!DOCTYPE html>
     .warning-content {
       flex: 1;
     }
-    /* Layer 3: SMS Message Bubble */
     .sms-bubble-container {
       padding: 0 16px 14px;
     }
@@ -216,7 +213,6 @@ html_template = """<!DOCTYPE html>
       font-weight: 600;
       color: #475569;
     }
-    /* Tactile Neutral Action Cards */
     .action-cards-container {
       padding: 0 16px 20px;
       display: flex;
@@ -284,7 +280,6 @@ html_template = """<!DOCTYPE html>
       opacity: 0.65;
       cursor: not-allowed;
     }
-    /* Stage views */
     .stage-content {
       padding: 24px 20px;
       font-family: 'Hind Siliguri', 'Noto Sans Bengali', sans-serif;
@@ -374,10 +369,9 @@ html_template = """<!DOCTYPE html>
     }
   </style>
 </head>
-<body>
+<body class="notranslate" translate="no">
 
-  <!-- Controls for preview & testing -->
-  <div class="proto-controls">
+  <div class="proto-controls notranslate" translate="no">
     <div>
       <strong>🔬 Middle-Ground Design:</strong>
       <select id="cond-selector" onchange="switchCondition(this.value)">
@@ -395,7 +389,7 @@ html_template = """<!DOCTYPE html>
     </div>
   </div>
 
-  <div class="experiment-container">
+  <div class="experiment-container notranslate" translate="no">
     
     <!-- STAGE 1: CONSENT -->
     <div id="stage-consent" class="stage-content">
@@ -461,7 +455,7 @@ html_template = """<!DOCTYPE html>
           <div class="sender-avatar" id="ui-avatar">E</div>
           <div class="sender-text-info">
             <span class="sender-name" id="ui-sender">EWU Scholarship</span>
-            <span class="sender-substatus">বার্তা পরিষেবা</span>
+            <span class="sender-substatus">এসএমএস বিজ্ঞপ্তি</span>
           </div>
         </div>
         <span class="timestamp" id="ui-time">11:15 AM</span>
@@ -475,7 +469,7 @@ html_template = """<!DOCTYPE html>
         <span id="ui-progress-percent">৪% সম্পন্ন</span>
       </div>
 
-      <!-- Layer 1: Scenario Context Card (Present on ALL messages) -->
+      <!-- Layer 1: Scenario Context Card -->
       <div class="scenario-context-card" id="ui-scenario">
         <div class="scenario-badge">
           <span>📌 আপনার বর্তমান পরিস্থিতি:</span>
@@ -483,7 +477,7 @@ html_template = """<!DOCTYPE html>
         <div class="scenario-body-text" id="ui-scenario-text"></div>
       </div>
 
-      <!-- Layer 2: Warning Banner (Shown only on warned items) -->
+      <!-- Layer 2: Warning Banner -->
       <div class="warning-banner" id="ui-warning" style="display:none;">
         <span class="warning-icon">⚠️</span>
         <div class="warning-content" id="ui-warning-text"></div>
@@ -499,7 +493,6 @@ html_template = """<!DOCTYPE html>
 
       <div style="flex:1;"></div>
 
-      <!-- Action Prompt -->
       <div class="decision-prompt-label">
         আপনি এই মেসেজটি পেলে কী করতেন?
       </div>
@@ -592,6 +585,11 @@ html_template = """<!DOCTYPE html>
   <script>
     const masterStimuli = STIMULI_DATA_PLACEHOLDER;
 
+    const toBangla = (n) => {
+      const digits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+      return String(n).replace(/[0-9]/g, (d) => digits[d]);
+    };
+
     let currentCondition = 'Condition_B';
     let currentParticipantId = 'PID-001';
     let isPractice = true;
@@ -645,7 +643,7 @@ html_template = """<!DOCTYPE html>
       document.getElementById('ui-bubble-meta').textContent = cur.sender_header + ' • ' + cur.display_timestamp;
       document.getElementById('ui-sms-text').textContent = cur.sms_text;
 
-      // Layer 1: Scenario Context Card (Present on ALL messages)
+      // Layer 1: Scenario Context Card
       const scenBox = document.getElementById('ui-scenario');
       if (cur.scenario_context && cur.scenario_context.trim().length > 0) {
         scenBox.style.display = 'block';
@@ -654,7 +652,7 @@ html_template = """<!DOCTYPE html>
         scenBox.style.display = 'none';
       }
 
-      // Layer 2: Warning Banner (The ONLY experimental difference)
+      // Layer 2: Warning Banner
       const warnBox = document.getElementById('ui-warning');
       if (cur.warning_present) {
         warnBox.style.display = 'flex';
@@ -666,12 +664,12 @@ html_template = """<!DOCTYPE html>
         warnBox.style.display = 'none';
       }
 
-      // Progress Tracker
+      // Progress Tracker in true Bangla numerals
       const total = activeQueue.length;
       const progressPercent = Math.round(((currentIndex + 1) / total) * 100);
       document.getElementById('ui-progress-fill').style.width = progressPercent + '%';
-      document.getElementById('ui-progress-text').textContent = (isPractice ? 'অনুশীলনী ' : 'বার্তা ') + (currentIndex + 1) + ' / ' + total;
-      document.getElementById('ui-progress-percent').textContent = progressPercent + '% সম্পন্ন';
+      document.getElementById('ui-progress-text').textContent = (isPractice ? 'অনুশীলনী ' : 'বার্তা ') + toBangla(currentIndex + 1) + ' / ' + toBangla(total);
+      document.getElementById('ui-progress-percent').textContent = toBangla(progressPercent) + '% সম্পন্ন';
 
       trialStartTime = performance.now();
     }
@@ -772,4 +770,4 @@ with open(r'c:\Mahi\RA work\bangla-scam-study\public\preview.html', 'w', encodin
 with open(r'c:\Mahi\RA work\bangla-scam-study\index.html', 'w', encoding='utf-8') as f:
     f.write(final_html)
 
-print('Generated preview.html and index.html successfully with Middle-Ground design!')
+print('Generated preview.html and index.html successfully with notranslate and toBangla!')

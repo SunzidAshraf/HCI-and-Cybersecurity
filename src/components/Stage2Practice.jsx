@@ -1,5 +1,11 @@
 import { useState } from 'react';
 
+// Helper to render authentic Bangla numerals
+const toBangla = (n) => {
+  const digits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+  return String(n).replace(/[0-9]/g, (d) => digits[d]);
+};
+
 export default function Stage2Practice({ stimuli, condition, onComplete }) {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [showFeedback, setShowFeedback] = useState(false);
@@ -35,7 +41,7 @@ export default function Stage2Practice({ stimuli, condition, onComplete }) {
   };
 
   return (
-    <div className="experiment-container">
+    <div className="experiment-container notranslate" translate="no">
       {/* Top App Bar & Progress */}
       <div className="top-bar">
         <div className="top-bar-sender-group">
@@ -55,7 +61,7 @@ export default function Stage2Practice({ stimuli, condition, onComplete }) {
       </div>
 
       <div className="progress-meta-text">
-        <span>অনুশীলনী {currentIndex + 1} / {practiceMessages.length}</span>
+        <span>অনুশীলনী {toBangla(currentIndex + 1)} / {toBangla(practiceMessages.length)}</span>
         <span>ডেমো ট্রায়াল</span>
       </div>
 
@@ -109,7 +115,7 @@ export default function Stage2Practice({ stimuli, condition, onComplete }) {
             onClick={() => handleChoice('Proceed')}
             disabled={showFeedback}
           >
-            <div className="action-card-number">১</div>
+            <div className="action-card-number">{toBangla(1)}</div>
             <div className="action-card-text">লিংকে প্রবেশ করব</div>
           </button>
 
@@ -119,7 +125,7 @@ export default function Stage2Practice({ stimuli, condition, onComplete }) {
             onClick={() => handleChoice('Verify')}
             disabled={showFeedback}
           >
-            <div className="action-card-number">২</div>
+            <div className="action-card-number">{toBangla(2)}</div>
             <div className="action-card-text">অফিসিয়াল হটলাইন বা পরিচিত মাধ্যমে যাচাই করব</div>
           </button>
 
@@ -129,7 +135,7 @@ export default function Stage2Practice({ stimuli, condition, onComplete }) {
             onClick={() => handleChoice('Ignore')}
             disabled={showFeedback}
           >
-            <div className="action-card-number">৩</div>
+            <div className="action-card-number">{toBangla(3)}</div>
             <div className="action-card-text">বার্তাটি ভুয়া মনে করে এড়িয়ে যাব বা মুছে ফেলব</div>
           </button>
         </div>

@@ -1,5 +1,11 @@
 import { useState, useEffect, useRef } from 'react';
 
+// Helper to render authentic Bangla numerals
+const toBangla = (n) => {
+  const digits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
+  return String(n).replace(/[0-9]/g, (d) => digits[d]);
+};
+
 export default function Stage3Testing({ stimuli, condition, participantId, onComplete }) {
   // Filter 24 experimental stimuli (exclude practice items)
   const experimentalStimuli = stimuli.filter(s => !s.is_practice);
@@ -83,7 +89,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
 
   if (!shuffledStimuli || shuffledStimuli.length === 0) {
     return (
-      <div className="experiment-container" style={{ padding: '40px 20px', textAlign: 'center' }}>
+      <div className="experiment-container notranslate" translate="no" style={{ padding: '40px 20px', textAlign: 'center' }}>
         <p style={{ fontFamily: 'Hind Siliguri, Noto Sans Bengali, sans-serif', color: '#64748b' }}>
           মেসেজ লোড হচ্ছে...
         </p>
@@ -105,7 +111,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
       : current.condition_b_warning;
   }
 
-  const handleChoice = async (choice) => {
+  const handleChoice = (choice) => {
     if (isSubmitting) return;
     setIsSubmitting(true);
     setSelectedChoice(choice);
@@ -137,7 +143,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
       material_version: 'v2.0-middle-ground'
     };
 
-    // 1. Local backup to prevent any data loss
+    // 1. Instant local backup (never lose data even offline)
     try {
       const existingLogs = JSON.parse(localStorage.getItem(`trials_${participantId}`) || '[]');
       existingLogs.push(trialPayload);
@@ -146,33 +152,37 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
       console.warn('LocalStorage backup failed', e);
     }
 
-    // 2. Transmit to backend Supabase API
-    try {
-      await fetch('/api/log-response', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(trialPayload),
-      });
-    } catch (err) {
-      console.warn('Network send failed, preserved in localStorage', err);
-    }
+    // 2. Non-blocking asynchronous network logging (does NOT block question transition)
+    fetch('/api/log-response', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(trialPayload),
+    }).catch((err) => {
+      console.warn('Background network log failed, preserved in localStorage', err);
+    });
 
-    // 3. Smooth transition to next trial
+    // 3. Fast, smooth transition to the next question (150ms visual feedback)
     setTimeout(() => {
       const nextIndex = currentIndex + 1;
-      localStorage.setItem(`exp_index_${participantId}`, nextIndex.toString());
+      try {
+        localStorage.setItem(`exp_index_${participantId}`, nextIndex.toString());
+      } catch (e) {}
 
       if (nextIndex < shuffledStimuli.length) {
         setCurrentIndex(nextIndex);
+        setSelectedChoice(null);
+        setIsSubmitting(false);
       } else {
-        localStorage.removeItem(`exp_index_${participantId}`);
+        try {
+          localStorage.removeItem(`exp_index_${participantId}`);
+        } catch (e) {}
         onComplete();
       }
-    }, 220);
+    }, 150);
   };
 
   return (
-    <div className="experiment-container">
+    <div className="experiment-container notranslate" translate="no">
       {/* Top App Bar & Progress Tracker */}
       <div className="top-bar">
         <div className="top-bar-sender-group">
@@ -181,7 +191,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
           </div>
           <div className="sender-text-info">
             <span className="sender-name">{current.sender_header}</span>
-            <span className="sender-substatus">বার্তা পরিষেবা</span>
+            <span className="sender-substatus">এসএমএস বিজ্ঞপ্তি</span>
           </div>
         </div>
         <span className="timestamp">{current.display_timestamp}</span>
@@ -192,8 +202,8 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
       </div>
 
       <div className="progress-meta-text">
-        <span>বার্তা {currentIndex + 1} / {shuffledStimuli.length}</span>
-        <span>{progressPercent}% সম্পন্ন</span>
+        <span>বার্তা {toBangla(currentIndex + 1)} / {toBangla(shuffledStimuli.length)}</span>
+        <span>{toBangla(progressPercent)}% সম্পন্ন</span>
       </div>
 
       <div key={current.id} className="message-enter" style={{ flex: 1, display: 'flex', flexDirection: 'column' }}>
@@ -246,7 +256,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
             onClick={() => handleChoice('Proceed')}
             disabled={isSubmitting}
           >
-            <div className="action-card-number">১</div>
+            <div className="action-card-number">{toBangla(1)}</div>
             <div className="action-card-text">লিংকে প্রবেশ করব</div>
           </button>
 
@@ -256,7 +266,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
             onClick={() => handleChoice('Verify')}
             disabled={isSubmitting}
           >
-            <div className="action-card-number">২</div>
+            <div className="action-card-number">{toBangla(2)}</div>
             <div className="action-card-text">অফিসিয়াল হটলাইন বা পরিচিত মাধ্যমে যাচাই করব</div>
           </button>
 
@@ -266,7 +276,7 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
             onClick={() => handleChoice('Ignore')}
             disabled={isSubmitting}
           >
-            <div className="action-card-number">৩</div>
+            <div className="action-card-number">{toBangla(3)}</div>
             <div className="action-card-text">বার্তাটি ভুয়া মনে করে এড়িয়ে যাব বা মুছে ফেলব</div>
           </button>
         </div>

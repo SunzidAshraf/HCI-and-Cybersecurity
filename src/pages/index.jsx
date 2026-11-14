@@ -98,12 +98,13 @@ export default function ExperimentPage() {
         <title>Understanding Bangla Scam Warnings | HCI Research Experiment</title>
         <meta name="description" content="HCI Research Experiment on Bangla Mobile SMS Scam Warnings" />
         <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no" />
+        <meta name="google" content="notranslate" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=Noto+Sans+Bengali:wght@400;500;600;700&display=swap" rel="stylesheet" />
       </Head>
 
-      <main style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
+      <main className="notranslate" translate="no" style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
         {/* Render Active Stage */}
         <div style={{ flex: 1 }}>
           {currentStage === 1 && (
