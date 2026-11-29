@@ -32,15 +32,41 @@ export default function Stage4Feedback({ participantId, condition, sessionStartT
       localStorage.setItem(`feedback_${participantId}`, JSON.stringify(feedbackPayload));
     } catch (e) {}
 
-    // Send to Supabase via API
+    // Flush any pending offline trials before marking session complete
+    const pendingKey = `pending_trials_${participantId}`;
     try {
-      await fetch('/api/submit-feedback', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(feedbackPayload),
-      });
-    } catch (err) {
-      console.warn('Feedback API call failed, saved locally', err);
+      const pending = JSON.parse(localStorage.getItem(pendingKey) || '[]');
+      if (pending.length > 0) {
+        const syncRes = await fetch('/api/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            sessions: [{ local_pid: participantId, assigned_condition: condition, trials: pending }],
+          }),
+        });
+        if (syncRes.ok) {
+          localStorage.removeItem(pendingKey);
+        }
+      }
+    } catch (e) {}
+
+    // Send feedback to Supabase via API (with 1 automatic retry)
+    for (let attempt = 0; attempt < 2; attempt++) {
+      try {
+        const res = await fetch('/api/submit-feedback', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(feedbackPayload),
+        });
+        if (res.ok) {
+          try {
+            localStorage.setItem(`synced_${participantId}`, 'true');
+          } catch (e) {}
+          break;
+        }
+      } catch (err) {
+        console.warn('Feedback API call failed, preserved locally', err);
+      }
     }
 
     onComplete();

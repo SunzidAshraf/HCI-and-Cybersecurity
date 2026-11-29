@@ -5,33 +5,46 @@ export default async function handler(req, res) {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const supabase = getServiceSupabase();
+  if (!supabase) {
+    return res.status(503).json({ success: false, error: 'Database unavailable' });
+  }
+
   try {
-    const supabase = getServiceSupabase();
     const {
-      participant_id, clarity_rating, feedback_helped_decide,
-      feedback_confusing, feedback_disagreed, total_duration_sec
+      participant_id,
+      clarity_rating,
+      feedback_helped_decide,
+      feedback_confusing,
+      feedback_disagreed,
+      total_duration_sec,
     } = req.body;
 
-    if (supabase) {
-      const { error } = await supabase
-        .from('participants')
-        .update({
-          clarity_rating: parseInt(clarity_rating) || null,
-          feedback_helped_decide: feedback_helped_decide || '',
-          feedback_confusing: feedback_confusing || '',
-          feedback_disagreed: feedback_disagreed || '',
-          total_duration_sec: parseFloat(total_duration_sec) || 0,
-          session_status: 'completed',
-          completed_at: new Date().toISOString(),
-        })
-        .eq('participant_id', participant_id);
+    const parsedClarity = parseInt(clarity_rating, 10);
+    const validClarity = parsedClarity >= 1 && parsedClarity <= 5 ? parsedClarity : null;
 
-      if (error) throw error;
-    }
+    const { error } = await supabase
+      .from('participants')
+      .update({
+        clarity_rating: validClarity,
+        feedback_helped_decide: feedback_helped_decide || '',
+        feedback_confusing: feedback_confusing || '',
+        feedback_disagreed: feedback_disagreed || '',
+        total_duration_sec: parseFloat(total_duration_sec) || 0,
+        session_status: 'completed',
+        completed_at: new Date().toISOString(),
+      })
+      .eq('participant_id', participant_id);
+
+    if (error) throw error;
 
     return res.status(200).json({ success: true });
   } catch (error) {
     console.error('Submit feedback error:', error);
-    return res.status(200).json({ success: false, error: error.message, saved_locally: true });
+    return res.status(503).json({
+      success: false,
+      error: error.message,
+      saved_locally: true,
+    });
   }
 }

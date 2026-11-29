@@ -41,9 +41,11 @@ export default function Stage1Consent({ onComplete }) {
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.error || 'Enrollment failed');
+      if (!res.ok || !data.participant_id) {
+        throw new Error(data.error || 'সার্ভারের সাথে সংযোগ ব্যর্থ হয়েছে। অনুগ্রহ করে আবার চেষ্টা করুন।');
+      }
 
-      // Store session data
+      // Store session & demographics locally for crash/offline resilience
       const sessionData = {
         participant_id: data.participant_id,
         assigned_condition: data.assigned_condition,
@@ -51,10 +53,21 @@ export default function Stage1Consent({ onComplete }) {
       };
       sessionStorage.setItem('experiment_session', JSON.stringify(sessionData));
       localStorage.setItem('experiment_session_backup', JSON.stringify(sessionData));
+      try {
+        localStorage.setItem(
+          `demo_${data.participant_id}`,
+          JSON.stringify({
+            academic_level: form.academic_level,
+            department_group: form.department_group,
+            mfs_usage_frequency: form.mfs_usage_frequency,
+            prior_scam_exposure: form.prior_scam_exposure,
+          })
+        );
+      } catch (e) {}
 
       onComplete(data.participant_id, data.assigned_condition);
     } catch (err) {
-      setError(err.message || 'Something went wrong. Please try again.');
+      setError(err.message || 'কিছু একটা সমস্যা হয়েছে। অনুগ্রহ করে পুনরায় চেষ্টা করুন।');
       setLoading(false);
     }
   };

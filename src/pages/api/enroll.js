@@ -1,42 +1,64 @@
 import { getServiceSupabase } from '../../lib/supabase';
 
-// In-memory fallback counters for local dev/testing before Supabase is connected
-let mockCountA = 0;
-let mockCountB = 0;
-let mockTotal = 0;
-
 export default async function handler(req, res) {
   if (req.method !== 'POST') {
     return res.status(405).json({ error: 'Method not allowed' });
   }
 
+  const supabase = getServiceSupabase();
+  if (!supabase) {
+    return res.status(503).json({
+      error: 'ডাটাবেস কনফিগার করা হয়নি। অনুগ্রহ করে অ্যাডমিনকে জানান।',
+    });
+  }
+
   try {
-    const supabase = getServiceSupabase();
-    const { academic_level, department_group, mfs_usage_frequency, prior_scam_exposure, device_type, viewport_width, user_agent } = req.body;
+    const {
+      academic_level,
+      department_group,
+      mfs_usage_frequency,
+      prior_scam_exposure,
+      device_type,
+      viewport_width,
+      user_agent,
+    } = req.body;
 
-    if (supabase) {
-      // Live Supabase Mode
-      const { data: allParticipants, error: countError } = await supabase
-        .from('participants')
-        .select('assigned_condition');
-      
-      if (countError) throw countError;
+    // Fetch existing participants for balanced allocation & next sequential PID
+    const { data: allParticipants, error: countError } = await supabase
+      .from('participants')
+      .select('participant_id, assigned_condition');
 
-      const countA = (allParticipants || []).filter(p => p.assigned_condition === 'Condition_A').length;
-      const countB = (allParticipants || []).filter(p => p.assigned_condition === 'Condition_B').length;
-      
-      // Concealed balanced randomization
-      let assigned_condition;
-      if (countA < countB) {
-        assigned_condition = 'Condition_A';
-      } else if (countB < countA) {
-        assigned_condition = 'Condition_B';
-      } else {
-        assigned_condition = Math.random() < 0.5 ? 'Condition_A' : 'Condition_B';
+    if (countError) throw countError;
+
+    const rows = allParticipants || [];
+    const countA = rows.filter((p) => p.assigned_condition === 'Condition_A').length;
+    const countB = rows.filter((p) => p.assigned_condition === 'Condition_B').length;
+
+    // Concealed balanced randomization
+    let assigned_condition;
+    if (countA < countB) {
+      assigned_condition = 'Condition_A';
+    } else if (countB < countA) {
+      assigned_condition = 'Condition_B';
+    } else {
+      assigned_condition = Math.random() < 0.5 ? 'Condition_A' : 'Condition_B';
+    }
+
+    // Find highest existing numeric PID-XXX so recovered IDs never break sequence
+    let maxNum = 0;
+    for (const row of rows) {
+      const match = /^PID-(\d+)$/.exec(row.participant_id || '');
+      if (match) {
+        const n = parseInt(match[1], 10);
+        if (n > maxNum) maxNum = n;
       }
+    }
 
-      const totalCount = (allParticipants || []).length + 1;
-      const participant_id = `PID-${String(totalCount).padStart(3, '0')}`;
+    // Retry up to 3 times if two participants submit at the exact same millisecond
+    let enrolled = null;
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const nextNum = maxNum + 1 + attempt;
+      const participant_id = `PID-${String(nextNum).padStart(3, '0')}`;
 
       const { data, error } = await supabase
         .from('participants')
@@ -48,7 +70,7 @@ export default async function handler(req, res) {
           mfs_usage_frequency,
           prior_scam_exposure,
           device_type,
-          viewport_width: parseInt(viewport_width) || 0,
+          viewport_width: parseInt(viewport_width, 10) || 0,
           user_agent: user_agent || '',
           session_status: 'in_progress',
           created_at: new Date().toISOString(),
@@ -56,32 +78,31 @@ export default async function handler(req, res) {
         .select()
         .single();
 
-      if (error) throw error;
-
-      return res.status(200).json({ participant_id, assigned_condition });
-    } else {
-      // Local Mock / Demo Mode (runs seamlessly when Supabase credentials are pending)
-      let assigned_condition;
-      if (mockCountA < mockCountB) {
-        assigned_condition = 'Condition_A';
-        mockCountA++;
-      } else if (mockCountB < mockCountA) {
-        assigned_condition = 'Condition_B';
-        mockCountB++;
-      } else {
-        assigned_condition = Math.random() < 0.5 ? 'Condition_A' : 'Condition_B';
-        if (assigned_condition === 'Condition_A') mockCountA++; else mockCountB++;
+      if (!error && data) {
+        enrolled = data;
+        break;
       }
 
-      mockTotal++;
-      const participant_id = `PID-${String(mockTotal).padStart(3, '0')}`;
-      return res.status(200).json({ participant_id, assigned_condition, note: 'demo_local_mode' });
+      // 23505 = unique_violation on participant_id -> retry next number
+      if (error && error.code === '23505') {
+        continue;
+      }
+      throw error;
     }
+
+    if (!enrolled) {
+      throw new Error('Could not allocate unique participant ID after retries');
+    }
+
+    return res.status(200).json({
+      participant_id: enrolled.participant_id,
+      assigned_condition: enrolled.assigned_condition,
+    });
   } catch (error) {
     console.error('Enrollment error:', error);
-    // Graceful fallback to allow testing
-    const fallbackId = `PID-${Date.now().toString().slice(-3)}`;
-    const fallbackCond = Math.random() < 0.5 ? 'Condition_A' : 'Condition_B';
-    return res.status(200).json({ participant_id: fallbackId, assigned_condition: fallbackCond, warning: 'fallback_mode' });
+    return res.status(503).json({
+      error: 'ডাটাবেসের সাথে সংযোগ করা যাচ্ছে না। অনুগ্রহ করে কিছুক্ষণ পর আবার চেষ্টা করুন।',
+      details: error.message,
+    });
   }
 }

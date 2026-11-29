@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import Head from 'next/head';
 import Link from 'next/link';
+import { collectLocalSessions } from '../lib/recovery';
 
 function toCsvString(rows) {
   if (!rows || rows.length === 0) return '';
@@ -55,6 +56,8 @@ export default function AdminPage() {
     totalTrials: 0,
   });
   const [allLocalTrials, setAllLocalTrials] = useState([]);
+  const [syncMessage, setSyncMessage] = useState('');
+  const [syncingLocal, setSyncingLocal] = useState(false);
   const [loading, setLoading] = useState(false);
 
   const loadLocalCache = () => {
@@ -141,6 +144,44 @@ export default function AdminPage() {
     const csv = toCsvString(allLocalTrials);
     const date = new Date().toISOString().split('T')[0];
     triggerCsvBlobDownload(csv, `browser_cache_trials_${date}.csv`);
+  };
+
+  const handleSyncLocalCache = async () => {
+    setSyncingLocal(true);
+    setSyncMessage('');
+    try {
+      const sessions = collectLocalSessions();
+      if (sessions.length === 0) {
+        setSyncMessage('এই ব্রাউজারে কোনো লোকাল সেশন পাওয়া যায়নি।');
+        return;
+      }
+      const res = await fetch('/api/recover', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ sessions }),
+      });
+      const data = await res.json();
+      if (!res.ok || !data.ok) {
+        throw new Error(data.error || 'Sync failed');
+      }
+      const uploaded = (data.results || []).reduce((acc, r) => acc + (r.inserted_trials || 0), 0);
+      for (const r of data.results || []) {
+        try {
+          localStorage.setItem(`recovered_pid_${r.local_pid}`, r.synced_pid);
+          localStorage.setItem(`synced_${r.local_pid}`, 'true');
+        } catch (e) {}
+      }
+      setSyncMessage(
+        uploaded > 0
+          ? `✅ ${uploaded} টি নতুন ট্রায়াল রো Supabase-এ আপলোড হয়েছে!`
+          : '✅ এই ব্রাউজারের সব সেশন ইতিমধ্যেই Supabase-এ রয়েছে (ডুপ্লিকেট হয়নি)।'
+      );
+      await fetchData(password);
+    } catch (err) {
+      setSyncMessage('❌ সিঙ্ক ব্যর্থ হয়েছে: ' + err.message);
+    } finally {
+      setSyncingLocal(false);
+    }
   };
 
   useEffect(() => {
@@ -303,6 +344,19 @@ export default function AdminPage() {
               </div>
             </div>
 
+            {/* Remote Student Recovery Link Card */}
+            <div className="admin-card" style={{ background: '#eff6ff', border: '1px solid #bfdbfe' }}>
+              <h3 style={{ fontSize: '15px', color: '#1e3a8a', margin: '0 0 8px 0' }}>
+                🔗 রিমোট ডেটা রিকভারি লিংক (Remote Student Sync)
+              </h3>
+              <p style={{ fontSize: '13px', color: '#1e40af', margin: '0 0 8px 0', lineHeight: '1.6' }}>
+                কোনো শিক্ষার্থী যদি ডাটাবেস পজ থাকা অবস্থায় পরীক্ষায় অংশ নিয়ে থাকে, তাদের ফোনের ব্রাউজার ক্যাশ থেকে উত্তরগুলো পুনরুদ্ধার করতে এই লিংকটি WhatsApp/গ্রুপে শেয়ার করুন:
+              </p>
+              <code style={{ display: 'block', background: '#ffffff', padding: '8px 12px', borderRadius: '6px', border: '1px solid #93c5fd', fontSize: '12.5px', color: '#1e3a8a', wordBreak: 'break-all' }}>
+                https://hci-and-cybersecurity.vercel.app/recover
+              </code>
+            </div>
+
             {/* Experimental Integrity Rules */}
             <div className="admin-card" style={{ background: '#f8f9fa' }}>
               <h3 style={{ fontSize: '16px', color: '#333', marginBottom: '10px' }}>
@@ -323,15 +377,31 @@ export default function AdminPage() {
                   <h3 style={{ fontSize: '16px', color: '#333', margin: 0 }}>
                     🕒 সর্বশেষ ট্রায়াল অ্যাক্টিভিটি (Browser Cache Preview — {allLocalTrials.length} টি রো)
                   </h3>
-                  <button
-                    type="button"
-                    onClick={handleDownloadLocalCache}
-                    className="btn-download"
-                    style={{ background: '#475569', padding: '8px 14px', fontSize: '12.5px' }}
-                  >
-                    💾 Download Browser Cache CSV
-                  </button>
+                  <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
+                    <button
+                      type="button"
+                      onClick={handleSyncLocalCache}
+                      disabled={syncingLocal}
+                      className="btn-download"
+                      style={{ background: '#075E54', padding: '8px 14px', fontSize: '12.5px' }}
+                    >
+                      {syncingLocal ? '⏳ সিঙ্ক হচ্ছে...' : '☁️ Sync Cache to Supabase'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleDownloadLocalCache}
+                      className="btn-download"
+                      style={{ background: '#475569', padding: '8px 14px', fontSize: '12.5px' }}
+                    >
+                      💾 Download Browser Cache CSV
+                    </button>
+                  </div>
                 </div>
+                {syncMessage && (
+                  <div style={{ background: '#f8fafc', border: '1px solid #cbd5e1', padding: '10px 12px', borderRadius: '8px', marginBottom: '12px', fontSize: '13px' }}>
+                    {syncMessage}
+                  </div>
+                )}
                 <div style={{ overflowX: 'auto' }}>
                   <table style={{ width: '100%', fontSize: '12px', borderCollapse: 'collapse', textAlign: 'left' }}>
                     <thead>

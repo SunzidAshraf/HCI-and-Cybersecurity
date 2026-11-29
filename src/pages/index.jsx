@@ -7,6 +7,7 @@ import Stage2Practice from '../components/Stage2Practice';
 import Stage3Testing from '../components/Stage3Testing';
 import Stage4Feedback from '../components/Stage4Feedback';
 import Stage5Debrief from '../components/Stage5Debrief';
+import { collectLocalSessions } from '../lib/recovery';
 
 export default function ExperimentPage() {
   const [currentStage, setCurrentStage] = useState(1);
@@ -15,14 +16,17 @@ export default function ExperimentPage() {
   const [sessionStartTime, setSessionStartTime] = useState(null);
   const [isClient, setIsClient] = useState(false);
 
-  // Restore session from storage on page load
+  // Restore session from storage on page load & silently recover any orphaned local sessions
   useEffect(() => {
     setIsClient(true);
+    let activePid = null;
+    let activeStage = 1;
     try {
       const saved = sessionStorage.getItem('experiment_session') || localStorage.getItem('experiment_session_backup');
       if (saved) {
         const parsed = JSON.parse(saved);
         if (parsed.participant_id && parsed.assigned_condition) {
+          activePid = parsed.participant_id;
           setParticipantId(parsed.participant_id);
           setCondition(parsed.assigned_condition);
           setSessionStartTime(parsed.session_start || Date.now());
@@ -30,6 +34,7 @@ export default function ExperimentPage() {
           // Check saved stage
           const savedStage = parseInt(localStorage.getItem(`current_stage_${parsed.participant_id}`) || '1', 10);
           if (savedStage >= 1 && savedStage <= 5) {
+            activeStage = savedStage;
             setCurrentStage(savedStage);
           }
         }
@@ -37,6 +42,35 @@ export default function ExperimentPage() {
     } catch (e) {
       console.warn('Session restoration failed', e);
     }
+
+    // Background auto-sync for any historical/completed unsynced sessions in localStorage
+    try {
+      const allLocal = collectLocalSessions();
+      const unsynced = allLocal.filter((s) => {
+        if (localStorage.getItem(`synced_${s.local_pid}`) === 'true') return false;
+        if (activePid && s.local_pid === activePid && activeStage < 5) return false;
+        return true;
+      });
+      if (unsynced.length > 0) {
+        fetch('/api/recover', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sessions: unsynced }),
+        })
+          .then((r) => r.json())
+          .then((d) => {
+            if (d?.ok && Array.isArray(d.results)) {
+              for (const item of d.results) {
+                try {
+                  localStorage.setItem(`recovered_pid_${item.local_pid}`, item.synced_pid);
+                  localStorage.setItem(`synced_${item.local_pid}`, 'true');
+                } catch (e) {}
+              }
+            }
+          })
+          .catch(() => {});
+      }
+    } catch (e) {}
   }, []);
 
   const handleConsentComplete = (pid, assignedCond) => {

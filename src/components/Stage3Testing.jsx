@@ -152,14 +152,43 @@ export default function Stage3Testing({ stimuli, condition, participantId, onCom
       console.warn('LocalStorage backup failed', e);
     }
 
-    // 2. Non-blocking asynchronous network logging (does NOT block question transition)
+    // 2. Non-blocking network logging with automatic retry queue on failure
+    const pendingKey = `pending_trials_${participantId}`;
     fetch('/api/log-response', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(trialPayload),
-    }).catch((err) => {
-      console.warn('Background network log failed, preserved in localStorage', err);
-    });
+    })
+      .then(async (res) => {
+        const body = await res.json().catch(() => ({}));
+        if (!res.ok || !body.success) {
+          throw new Error(body.error || `HTTP ${res.status}`);
+        }
+        // Flush any previously queued trials if connection just recovered
+        try {
+          const pending = JSON.parse(localStorage.getItem(pendingKey) || '[]');
+          if (pending.length > 0) {
+            const syncRes = await fetch('/api/recover', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                sessions: [{ local_pid: participantId, assigned_condition: condition, trials: pending }],
+              }),
+            });
+            if (syncRes.ok) {
+              localStorage.removeItem(pendingKey);
+            }
+          }
+        } catch (e) {}
+      })
+      .catch((err) => {
+        console.warn('Background network log failed, queued for retry:', err);
+        try {
+          const pending = JSON.parse(localStorage.getItem(pendingKey) || '[]');
+          pending.push(trialPayload);
+          localStorage.setItem(pendingKey, JSON.stringify(pending));
+        } catch (e) {}
+      });
 
     // 3. Fast, smooth transition to the next question (150ms visual feedback)
     setTimeout(() => {
