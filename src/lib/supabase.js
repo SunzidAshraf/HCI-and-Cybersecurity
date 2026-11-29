@@ -1,7 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '';
+const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || '')
+  .trim()
+  .replace(/\/rest\/v1\/?$/, '')
+  .replace(/\/+$/, '');
+const supabaseAnonKey = (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '').trim();
 
 export const isSupabaseConfigured = () => {
   return (
@@ -18,7 +21,7 @@ export const supabase = isSupabaseConfigured()
 
 // Server-side Supabase client (uses service role key, bypasses RLS)
 export function getServiceSupabase() {
-  const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || supabaseAnonKey;
+  const serviceKey = (process.env.SUPABASE_SERVICE_ROLE_KEY || supabaseAnonKey).trim();
   if (isSupabaseConfigured() && serviceKey) {
     return createClient(supabaseUrl, serviceKey);
   }
